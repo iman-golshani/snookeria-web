@@ -70,7 +70,7 @@ function ArchivedMatch({match}:{match:ArchiveMatch}){
 export default function HomeTournamentCard(){
   const now=Date.now();
   const today=dayKey(now);
-  const matches=championship.fixtures.map(match=>{
+  const scheduled=championship.fixtures.map(match=>{
     const todaySessions=match.sessions.filter(session=>dayKey(new Date(session.at))===today);
     // Keep the late UK semifinal visible across local midnight while the final score is pending.
     // This is a limited display window, not evidence of a live status from any feed.
@@ -80,7 +80,9 @@ export default function HomeTournamentCard(){
         return now>=start&&now-start<8*60*60*1000;
       });
     return {...match,carryOver,sessions:carryOver?match.sessions:todaySessions};
-  }).filter(match=>match.sessions.length>0).sort((a,b)=>Number(b.carryOver)-Number(a.carryOver));
+  }).filter(match=>match.sessions.length>0);
+  const pendingOvernight=scheduled.filter(match=>match.carryOver);
+  const matches=pendingOvernight.length>0?pendingOvernight:scheduled;
   const roundMatches=(filter:(id:string)=>boolean)=>championship.fixtures.flatMap(match=>{
     if(!filter(match.id)||!match.result)return [];
     const names:Names=[match.players[0].name,match.players[1].name];
