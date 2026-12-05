@@ -8,6 +8,10 @@ const dateFormatter=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{timeZone:zone,
 const timeFormatter=new Intl.DateTimeFormat("fa-IR",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const dayKeyFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"});
 const digits=new Intl.NumberFormat("fa-IR");
+const officialScorePages:Partial<Record<string,string>> = {
+  "uk26-semi-1":"https://www.wst.tv/match-centre/6b468c59-8c63-45d6-9267-d472bc907905",
+  "uk26-semi-2":"https://www.wst.tv/match-centre/35e139b1-a29f-4793-9e7d-12ab8f01d8f3",
+};
 
 function dayKey(value:Date|number){
   const parts=Object.fromEntries(dayKeyFormatter.formatToParts(value).map(({type,value})=>[type,value]));
@@ -33,6 +37,7 @@ export default function HomeTournamentCard(){
     </header>
     <ul className="space-y-2">{matches.map(match=>{
       const started=match.sessions.some(session=>new Date(session.at).getTime()<=now);
+      const scorePage=officialScorePages[match.id];
       return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
@@ -48,8 +53,13 @@ export default function HomeTournamentCard(){
           </div>})}
           <bdi dir="ltr" className="col-start-2 row-start-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-2 py-1 text-xs font-black tabular-nums" aria-label={match.result?"نتیجهٔ نهایی":"نتیجه ثبت نشده"}>{match.result?`${digits.format(match.result.score[0])} – ${digits.format(match.result.score[1])}`:"–"}</bdi>
         </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
-          {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs leading-6">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[var(--muted)]">
+            {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
+          </div>
+          <a href={scorePage??championship.source} target="_blank" rel="noopener noreferrer" aria-label={`${scorePage?"امتیاز زنده":"برنامه و نتایج"} ${match.round} در وب‌سایت رسمی WST، خارج از اسنوکریا، در زبانهٔ جدید`} className="inline-flex min-h-9 items-center gap-1 rounded text-xs font-bold text-[var(--green)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[var(--green)]">
+            {scorePage?"امتیاز زنده در منبع":"برنامه در منبع"} <ArrowUpRight size={13} aria-hidden="true"/>
+          </a>
         </div>
       </li>;
     })}</ul>
