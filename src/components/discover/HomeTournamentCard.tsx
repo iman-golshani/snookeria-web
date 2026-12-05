@@ -1,4 +1,6 @@
 import {ArrowUpRight, Trophy} from "lucide-react";
+import Image from "next/image";
+import {playerPortraits} from "./playerPortraits";
 import {championship} from "./tournamentSnapshot";
 
 const zone="Asia/Tehran";
@@ -19,6 +21,7 @@ export default function HomeTournamentCard(){
     ...match,sessions:match.sessions.filter(session=>dayKey(new Date(session.at))===today),
   })).filter(match=>match.sessions.length>0);
   if(matches.length===0)return null;
+  const credits=[...new Set(matches.flatMap(match=>match.players.map(player=>player.name)))].flatMap(name=>{const photo=playerPortraits[name];return photo?[{name,...photo}]:[]});
 
   return <section id="pro-tournaments" aria-labelledby="pro-tournaments-title" dir="rtl" className="app-card mx-3 mb-4 p-3 sm:p-4">
     <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -36,10 +39,13 @@ export default function HomeTournamentCard(){
           <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-          {([0,1] as const).map(i=><div key={i} className={`min-w-0 items-center gap-1.5 ${i===0?"flex":"col-start-3 flex flex-row-reverse text-left"}`}>
-            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[11px] font-black text-[var(--green)]">{match.players[i].initials}</span>
+          {([0,1] as const).map(i=>{const portrait=playerPortraits[match.players[i].name];return <div key={i} className={`min-w-0 items-center gap-1.5 ${i===0?"flex":"col-start-3 flex flex-row-reverse text-left"}`}>
+            <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface)] text-[11px] font-black text-[var(--green)]" aria-hidden="true">
+              {match.players[i].initials}
+              {portrait && <Image src={portrait.src} alt="" width={32} height={32} unoptimized className="absolute inset-0 size-full object-cover"/>}
+            </span>
             <span className="min-w-0 break-words text-xs font-bold leading-6">{match.players[i].name}</span>
-          </div>)}
+          </div>})}
           <bdi dir="ltr" className="col-start-2 row-start-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-2 py-1 text-xs font-black tabular-nums" aria-label={match.result?"نتیجهٔ نهایی":"نتیجه ثبت نشده"}>{match.result?`${digits.format(match.result.score[0])} – ${digits.format(match.result.score[1])}`:"–"}</bdi>
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
@@ -47,5 +53,12 @@ export default function HomeTournamentCard(){
         </div>
       </li>;
     })}</ul>
+    {credits.length>0&&<details className="mt-2 text-xs leading-6 text-[var(--muted)]">
+      <summary className="min-h-8 cursor-pointer">منبع عکس‌ها</summary>
+      <ul className="space-y-1">
+        {credits.map(({name,author,source})=><li key={name}><a className="underline underline-offset-2" href={source} target="_blank" rel="noopener noreferrer">{name}</a> · <bdi>{author}</bdi> · <a className="underline underline-offset-2" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></li>)}
+      </ul>
+      <p>تصاویر اصلی برش و کوچک شده‌اند.</p>
+    </details>}
   </section>;
 }
