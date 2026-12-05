@@ -21,13 +21,13 @@ create function public.uk26_reserve_slot() returns boolean
 language plpgsql set search_path='' as $$
 declare
   t timestamptz := clock_timestamp();
-  day date := (t at time zone 'UTC')::date;
+  budget_day date := (t at time zone 'UTC')::date;
   ms bigint := floor(extract(epoch from t)*1000);
 begin
   update public.uk26_sync_budget
-    set calls=case when utc_day=day then calls+1 else 1 end,
-        utc_day=day,last_ms=ms
-    where singleton and ms>=pause_until_ms and ms-last_ms>=300000 and (utc_day<day or (utc_day=day and calls<45));
+    set calls=case when utc_day=budget_day then calls+1 else 1 end,
+        utc_day=budget_day,last_ms=ms
+    where singleton and ms>=pause_until_ms and ms-last_ms>=300000 and (utc_day<budget_day or (utc_day=budget_day and calls<45));
   return found;
 end $$;
 
@@ -39,9 +39,9 @@ $$;
 create function public.uk26_save_snapshot(fixture text, payload jsonb) returns boolean
 language plpgsql set search_path='' as $$
 begin
-  if fixture not in ('uk26-semi-2','uk26-final') or payload->>'id' is distinct from fixture
-     or payload->>'status' not in ('scheduled','in_play','finished')
-     or jsonb_typeof(payload->'observedAt') <> 'number' or jsonb_typeof(payload->'receivedAt') <> 'number' then return false; end if;
+  if fixture is null or payload is null or fixture not in ('uk26-semi-2','uk26-final') or payload->>'id' is distinct from fixture
+     or coalesce(payload->>'status','') not in ('scheduled','in_play','finished')
+     or jsonb_typeof(payload->'observedAt') is distinct from 'number' or jsonb_typeof(payload->'receivedAt') is distinct from 'number' then return false; end if;
   insert into public.uk26_closed_frames as saved(fixture_id,snapshot) values(fixture,payload)
   on conflict(fixture_id) do update set snapshot=excluded.snapshot
     where saved.snapshot->>'status'<>'finished'
