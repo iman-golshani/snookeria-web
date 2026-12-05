@@ -3,7 +3,7 @@ import Image from "next/image";
 import {playerPortraits} from "./playerPortraits";
 import {championship} from "./tournamentSnapshot";
 import {semiTwoCheckpoint} from "./ukCompletedSemiFrames";
-import {framesForFixture, historicalRounds, type ArchiveMatch, type FramePoints, type ArchiveRound} from "./ukChampionshipArchive";
+import {framesForFixture, publishedFixtureBreaks, historicalRounds, type ArchiveMatch, type FramePoints, type ArchiveRound} from "./ukChampionshipArchive";
 
 const zone="Asia/Tehran";
 const dateFormatter=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{timeZone:zone,weekday:"long",day:"numeric",month:"long"});
@@ -40,7 +40,7 @@ function MatchLine({names,short,score,compact=false,provisional=false}:{names:Na
   </div>;
 }
 
-function FrameTable({names,frames}:{names:Names;frames?:readonly FramePoints[]}){
+function FrameTable({names,frames,breaks}:{names:Names;frames?:readonly FramePoints[];breaks?:readonly (readonly number[])[]}){
   if(!frames?.length)return <p className="py-2 text-xs leading-6 text-[var(--muted)]">ریز امتیاز فریم‌های این بازی هنوز ثبت نشده است.</p>;
   return <table dir="rtl" className="w-full table-fixed border-collapse text-center text-xs tabular-nums">
     <caption className="pb-2 text-right font-bold text-[var(--ink)]">امتیاز هر فریم</caption>
@@ -48,11 +48,13 @@ function FrameTable({names,frames}:{names:Names;frames?:readonly FramePoints[]})
       <th scope="col" className="w-[18%] py-1.5">فریم</th>
       <th scope="col" className="break-words px-1 py-1.5 leading-5">{names[0]}</th>
       <th scope="col" className="break-words px-1 py-1.5 leading-5">{names[1]}</th>
+      {breaks&&<th scope="col" className="w-[24%] px-1 py-1.5 leading-5">بریک ثبت‌شده</th>}
     </tr></thead>
     <tbody>{frames.map(([a,b],i)=><tr key={i} data-frame-number={i+1} className="border-b border-[var(--edge)] last:border-b-0">
       <th scope="row" className="py-1.5 text-[var(--muted)]">{f(i+1)}</th>
       <td className={a>b?"font-black text-[var(--green)]":""}>{f(a)}</td>
       <td className={b>a?"font-black text-[var(--green)]":""}>{f(b)}</td>
+      {breaks&&<td className="break-words px-1 py-1.5">{breaks[i]?.length?breaks[i].map(f).join("، "):<span aria-label="گزارش نشده">—</span>}</td>}
     </tr>)}</tbody>
   </table>;
 }
@@ -64,7 +66,7 @@ function ArchivedMatch({match}:{match:ArchiveMatch}){
         <MatchLine names={match.names} score={match.score} compact/>
         <ChevronDown size={14} aria-hidden="true" className="shrink-0 text-[var(--muted)] group-open/match:rotate-180"/>
       </summary>
-      <div className="border-t border-[var(--edge)] bg-[var(--surface)] px-3 py-2"><FrameTable names={match.names} frames={match.frames}/></div>
+      <div className="border-t border-[var(--edge)] bg-[var(--surface)] px-3 py-2"><FrameTable names={match.names} frames={match.frames} breaks={match.breaks}/></div>
     </details>
   </li>;
 }
@@ -88,7 +90,7 @@ export default function HomeTournamentCard(){
   const roundMatches=(filter:(id:string)=>boolean)=>championship.fixtures.flatMap(match=>{
     if(!filter(match.id)||!match.result)return [];
     const names:Names=[match.players[0].name,match.players[1].name];
-    return [{id:match.id,names,score:match.result.score,frames:framesForFixture(match.id,names,match.result.score)}];
+    return [{id:match.id,names,score:match.result.score,frames:framesForFixture(match.id,names,match.result.score),breaks:publishedFixtureBreaks(match.id)}];
   });
   const rounds:ArchiveRound[]=[
     {id:"final",label:"فینال",matches:roundMatches(id=>id==="uk26-final")},
