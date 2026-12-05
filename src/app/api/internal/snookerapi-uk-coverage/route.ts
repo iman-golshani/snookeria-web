@@ -13,7 +13,7 @@ export async function GET(){
   };
   try{
     const events=await provider("/events?q=UK+Championship&year=2026&tour=professional");
-    const schedule=Array.isArray(events.payload?.data)?events.payload.data:[];
+    const schedule:{id:string;name:string;start_date:string;end_date?:string}[]=Array.isArray(events.payload?.data)?events.payload.data:[];
     const candidates=schedule.filter(e=>documentId(e.id,"ev")&&clean(e.name).includes("uk championship")&&/^2026-11-(2[1-9]|30)$/.test(e.start_date)
       &&(!e.end_date||e.end_date==="2026-12-06"));
     if(candidates.length!==1)return Response.json({eventsStatus:events.status,candidates:candidates.length,availableEvents:schedule.length,sample:schedule.slice(0,4).map(({name,start_date,end_date})=>({name,start_date,end_date}))},{headers:{"Cache-Control":"no-store"}});
