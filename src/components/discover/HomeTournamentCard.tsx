@@ -1,5 +1,7 @@
 import {ChevronDown, Trophy} from "lucide-react";
 import Image from "next/image";
+import {getClosedFrames} from "@/lib/snooker/getClosedFrames";
+import TournamentFrameRefresh from "./TournamentFrameRefresh";
 import {playerPortraits} from "./playerPortraits";
 import {championship} from "./tournamentSnapshot";
 import {semiTwoCheckpoint} from "./ukCompletedSemiFrames";
@@ -69,9 +71,17 @@ function ArchivedMatch({match}:{match:ArchiveMatch}){
   </li>;
 }
 
-export default function HomeTournamentCard(){
+const SYNC_WINDOW=8*60*60*1000;
+
+export default async function HomeTournamentCard(){
   const now=Date.now();
   const today=dayKey(now);
+  const refreshEnabled=Boolean(process.env.SNOOKER_SYNC_SUPABASE_KEY&&process.env.SNOOKER_LIVE_API_KEY);
+  const candidates=championship.fixtures.filter(match=>!match.result&&(match.id==="uk26-semi-2"||match.id==="uk26-final")
+    &&match.sessions.some(({at})=>now>=Date.parse(at)&&now-Date.parse(at)<SYNC_WINDOW));
+  const synced=await Promise.all(candidates.map(async match=>[match.id,await getClosedFrames(match.id)] as const));
+  const records=new Map(synced);
+  const lastRefreshAt=refreshEnabled?Math.max(0,...candidates.filter(match=>records.get(match.id)?.state!=="final").flatMap(match=>match.sessions.map(({at})=>Date.parse(at)+SYNC_WINDOW))):0;
   const scheduled=championship.fixtures.map(match=>{
     const todaySessions=match.sessions.filter(session=>dayKey(new Date(session.at))===today);
     // Keep the late UK semifinal visible across local midnight while the final score is pending.
@@ -96,6 +106,7 @@ export default function HomeTournamentCard(){
     ...historicalRounds,
   ];
   return <section id="pro-tournaments" aria-labelledby="pro-tournaments-title" dir="rtl" className="app-card mx-3 mb-4 p-3 sm:p-4">
+    {lastRefreshAt>now&&<TournamentFrameRefresh until={lastRefreshAt}/>}
     <header className="mb-3">
       <h2 id="pro-tournaments-title" className="flex items-center gap-2 text-base font-black"><Trophy size={18} aria-hidden="true" className="text-[var(--green)]"/> {matches.length>0?"مسابقات امروز":championship.title}</h2>
       {matches.length>0&&<p className="mt-1 text-xs leading-6 text-[var(--muted)]">{championship.title} · {dateFormatter.format(now)} · ساعت تهران</p>}
@@ -104,16 +115,26 @@ export default function HomeTournamentCard(){
       const started=match.sessions.some(session=>new Date(session.at).getTime()<=now);
       const names:Names=[match.players[0].name,match.players[1].name];
       const frames=match.result?framesForFixture(match.id,names,match.result.score):undefined;
-      const checkpoint=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<45*60*1000?semiTwoCheckpoint:undefined;
-      const recordedScore=(checkpoint as {score?:Score}|undefined)?.score;
+      const synced=records.get(match.id);
+      const backup=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<45*60*1000?semiTwoCheckpoint:undefined;
+      const backupTotal=backup?((backup as {score?:Score}).score?.reduce((a,b)=>a+b,0)??backup.points.length):0;
+      const syncedTotal=synced?synced.framesWon[0]+synced.framesWon[1]:0;
+      const useSynced=Boolean(synced&&syncedTotal>0&&syncedTotal>=backupTotal);
+      const syncedFrames=synced?.frames.slice(0,synced.frames.findIndex((row,index)=>row.number!==index+1)<0?synced.frames.length:synced.frames.findIndex((row,index)=>row.number!==index+1))??[];
+      const useSyncedFrames=syncedFrames.length>=(backup?.points.length??0);
+      const checkpoint: {checkedAt:string;score?:Score;points:readonly FramePoints[];breaks:readonly (readonly number[])[]}|undefined=useSynced&&synced?{
+        checkedAt:synced.observedAt,score:synced.framesWon,points:useSyncedFrames?syncedFrames.map(row=>row.points):backup?.points??[],breaks:useSyncedFrames?syncedFrames.map(row=>row.breaks??[]):backup?.breaks??[],
+      }:backup;
+      const syncedFinal=useSynced&&synced?.state==="final";
+      const recordedScore=checkpoint?.score;
       const checkpointScore:Score|undefined=checkpoint?(recordedScore??[checkpoint.points.filter(([a,b])=>Number(a)>Number(b)).length,checkpoint.points.filter(([a,b])=>Number(a)<Number(b)).length]):undefined;
       const closedFrames=checkpointScore?checkpointScore[0]+checkpointScore[1]:0;
       return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
-          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`${f(closedFrames)} فریم پایان‌یافته · بررسی ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
+          <p className="text-xs leading-5 text-[var(--muted)]">{match.result||syncedFinal?"نتیجهٔ نهایی":checkpoint?`${f(closedFrames)} فریم پایان‌یافته · بررسی ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
         </div>
-        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpointScore} provisional={Boolean(checkpoint)}/>
+        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpointScore} provisional={Boolean(checkpoint)&&!syncedFinal}/>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
           {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at} title={dateFormatter.format(new Date(session.at))}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
         </div>
@@ -122,7 +143,7 @@ export default function HomeTournamentCard(){
           <FrameTable names={names} frames={frames}/>
         </details>}
         {checkpoint&&<details className="border-t border-[var(--edge)] pt-1">
-          <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">امتیاز فریم‌های پایان‌یافته</summary>
+          <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">{syncedFinal?"ریز امتیاز فریم‌ها":"امتیاز فریم‌های پایان‌یافته"}</summary>
           <FrameTable names={names} frames={checkpoint.points}/>
           {closedFrames>checkpoint.points.length&&<p className="mt-2 text-xs text-[var(--muted)]">نتیجهٔ فریم {f(closedFrames)} ثبت شده؛ ریز امتیاز هنوز منتشر نشده.</p>}
           <ul className="mt-2 space-y-1 text-xs text-[var(--muted)]">{checkpoint.breaks.map((values,i)=>values.length>0?<li key={i}>بریک ثبت‌شده فریم {f(i+1)}: {values.map(f).join("، ")}</li>:null)}</ul>
