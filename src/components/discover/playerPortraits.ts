@@ -7,4 +7,6 @@ export const playerPortraits: Partial<Record<string,{src:string;author:string;so
   "کایرن ویلسون":{src:"/player-photos/kyren-wilson.webp",author:"Andrej146",source:"https://commons.wikimedia.org/wiki/File:Kyren_Wilson_2026_(4).jpg"},
   "نیل رابرتسون":{src:"/player-photos/neil-robertson.webp",author:"Andrej146",source:"https://commons.wikimedia.org/wiki/File:Neil_Robertson_2026_(6).jpg"},
   "دینگ جونهوی":{src:"/player-photos/ding-junhui.webp",author:"Pete from Liverpool, UK",source:"https://commons.wikimedia.org/wiki/File:Ding_Junhui_with_fans.jpg"},
+  "مارک ویلیامز":{src:"/player-photos/mark-williams.webp",author:"Kroome111",source:"https://commons.wikimedia.org/wiki/File:MarkWilliams2025Masters.jpg"},
+  "رانی اُ‌سالیوان":{src:"/player-photos/ronnie-osullivan.webp",author:"Andrej146",source:"https://commons.wikimedia.org/wiki/File:Ronnie_O'Sullivan_2026_(3).jpg"},
 };
