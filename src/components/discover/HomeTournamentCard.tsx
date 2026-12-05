@@ -105,11 +105,13 @@ export default function HomeTournamentCard(){
       const names:Names=[match.players[0].name,match.players[1].name];
       const frames=match.result?framesForFixture(match.id,names,match.result.score):undefined;
       const checkpoint=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<45*60*1000?semiTwoCheckpoint:undefined;
-      const checkpointScore:Score|undefined=checkpoint?[checkpoint.points.filter(([a,b])=>Number(a)>Number(b)).length,checkpoint.points.filter(([a,b])=>Number(a)<Number(b)).length]:undefined;
+      const recordedScore=(checkpoint as {score?:Score}|undefined)?.score;
+      const checkpointScore:Score|undefined=checkpoint?(recordedScore??[checkpoint.points.filter(([a,b])=>Number(a)>Number(b)).length,checkpoint.points.filter(([a,b])=>Number(a)<Number(b)).length]):undefined;
+      const closedFrames=checkpointScore?checkpointScore[0]+checkpointScore[1]:0;
       return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
-          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`${f(checkpoint.points.length)} فریم پایان‌یافته · بررسی ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
+          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`${f(closedFrames)} فریم پایان‌یافته · بررسی ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
         </div>
         <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpointScore} provisional={Boolean(checkpoint)}/>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
@@ -122,6 +124,7 @@ export default function HomeTournamentCard(){
         {checkpoint&&<details className="border-t border-[var(--edge)] pt-1">
           <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">امتیاز فریم‌های پایان‌یافته</summary>
           <FrameTable names={names} frames={checkpoint.points}/>
+          {closedFrames>checkpoint.points.length&&<p className="mt-2 text-xs text-[var(--muted)]">نتیجهٔ فریم {f(closedFrames)} ثبت شده؛ ریز امتیاز هنوز منتشر نشده.</p>}
           <ul className="mt-2 space-y-1 text-xs text-[var(--muted)]">{checkpoint.breaks.map((values,i)=>values.length>0?<li key={i}>بریک ثبت‌شده فریم {f(i+1)}: {values.map(f).join("، ")}</li>:null)}</ul>
         </details>}
       </li>;
