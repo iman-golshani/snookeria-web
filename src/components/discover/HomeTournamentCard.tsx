@@ -10,6 +10,8 @@ const timeFormatter=new Intl.DateTimeFormat("fa-IR",{timeZone:zone,hour:"2-digit
 const dayKeyFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"});
 const digits=new Intl.NumberFormat("fa-IR");
 const f=(n:number)=>digits.format(n);
+// One manually verified public scoreboard observation; never treat it as a live feed.
+const semiTwoCheckpoint={score:[2,2] as const, afterFrame:4,checkedAt:"2026-12-05T21:12:00Z"};
 
 function dayKey(value:Date|number){
   const parts=Object.fromEntries(dayKeyFormatter.formatToParts(value).map(({type,value})=>[type,value]));
@@ -23,7 +25,7 @@ function initials(name:string){
   return name.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]??"").join("‌");
 }
 
-function MatchLine({names,short,score,compact=false}:{names:Names;short?:Names;score?:Score;compact?:boolean}){
+function MatchLine({names,short,score,compact=false,provisional=false}:{names:Names;short?:Names;score?:Score;compact?:boolean;provisional?:boolean}){
   return <div dir="rtl" className="grid min-w-0 w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2">
     {([0,1] as const).map(i=>{const portrait=playerPortraits[names[i]];return <div key={i} className={`row-start-1 min-w-0 items-center gap-1.5 ${i===0?"col-start-1 flex":"col-start-3 flex flex-row-reverse text-left"}`}>
       <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface)] text-[10px] font-black text-[var(--green)] ${compact?"size-6":"size-8"}`} aria-hidden="true">
@@ -32,7 +34,7 @@ function MatchLine({names,short,score,compact=false}:{names:Names;short?:Names;s
       </span>
       <span className="min-w-0 break-words text-xs font-bold leading-5">{names[i]}</span>
     </div>})}
-    <span dir="rtl" aria-label={score?`نتیجهٔ نهایی: ${names[0]} ${f(score[0])}، ${names[1]} ${f(score[1])}`:"نتیجه ثبت نشده"} className="col-start-2 row-start-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-1.5 py-1 text-xs font-black tabular-nums">
+    <span dir="rtl" aria-label={score?`${provisional?"آخرین ثبت دستی":"نتیجهٔ نهایی"}: ${names[0]} ${f(score[0])}، ${names[1]} ${f(score[1])}`:"نتیجه ثبت نشده"} className="col-start-2 row-start-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-1.5 py-1 text-xs font-black tabular-nums">
       {score?<><bdi>{f(score[0])}</bdi><span aria-hidden="true">–</span><bdi>{f(score[1])}</bdi></>:"–"}
     </span>
   </div>;
@@ -102,12 +104,13 @@ export default function HomeTournamentCard(){
       const started=match.sessions.some(session=>new Date(session.at).getTime()<=now);
       const names:Names=[match.players[0].name,match.players[1].name];
       const frames=match.result?framesForFixture(match.id,names,match.result.score):undefined;
+      const checkpoint=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<30*60*1000?semiTwoCheckpoint:undefined;
       return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
-          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
+          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`ثبت دستی پس از فریم ${f(checkpoint.afterFrame)} · ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
         </div>
-        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score}/>
+        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpoint?.score} provisional={Boolean(checkpoint)}/>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
           {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at} title={dateFormatter.format(new Date(session.at))}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
         </div>
