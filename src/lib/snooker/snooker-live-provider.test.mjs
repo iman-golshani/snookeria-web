@@ -88,3 +88,13 @@ test("no key or outside window does not query upstream; shared store gates calls
     assert.equal(called,3);
   } finally {if(original===undefined)delete process.env.SNOOKER_LIVE_API_KEY;else process.env.SNOOKER_LIVE_API_KEY=original;}
 });
+
+test("a numbered but still open frame is never exposed; breaks follow display order",()=>{
+  const p=packet();
+  p.data.frames[0].breaks_one=[75];
+  p.data.frames[0].breaks_two=[49];
+  p.data.frames.push({number:5,points_one:20,points_two:3});
+  assert.deepEqual(normalizeLive(p,fixture,current).frames,[{number:1,points:[12,89],breaks:[75],breaksByPlayer:[[],[75]]}]);
+  p.data.frames.push({number:2,points_one:4,points_two:60},{number:3,points_one:9,points_two:70});
+  assert.deepEqual(normalizeLive(p,fixture,current).frames,[]);
+});
