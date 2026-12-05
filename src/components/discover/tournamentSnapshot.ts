@@ -19,3 +19,8 @@ export const championship: {title:string;source:string;fixtures:Fixture[];result
     {id:"uk26-quarter-1",round:"یک‌چهارم نهایی",names:["چانگ بینگ‌یو","مارک ویلیامز"],at:"2026-12-04T13:00:00Z",score:[6,0]},
   ],
 };
+
+export const nextTourEvents = [
+  {id:"wst26-shoot-out",title:"شوت‌اوت",firstDay:"2026-12-09",lastDay:"2026-12-12"},
+  {id:"wst26-scottish-open",title:"اوپن اسکاتلند",firstDay:"2026-12-14",lastDay:"2026-12-20"},
+] as const;

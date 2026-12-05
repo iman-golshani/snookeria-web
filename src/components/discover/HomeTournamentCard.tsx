@@ -1,6 +1,6 @@
 import {ArrowUpRight, ChevronDown, Trophy} from "lucide-react";
 import type {ReactNode} from "react";
-import {championship} from "./tournamentSnapshot";
+import {championship, nextTourEvents} from "./tournamentSnapshot";
 
 const zone="Asia/Tehran";
 const dateFormatter=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{timeZone:zone,weekday:"long",day:"numeric",month:"long"});
@@ -8,6 +8,7 @@ const timeFormatter=new Intl.DateTimeFormat("fa-IR",{timeZone:zone,hour:"2-digit
 const digits=new Intl.NumberFormat("fa-IR");
 const day = (value:string)=>dateFormatter.format(new Date(value));
 const time = (value:string)=>timeFormatter.format(new Date(value));
+const calendar = new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"});
 
 function Panel({title,open,children}:{title:string;open?:boolean;children:ReactNode}){
   return <details name="home-tournament-panels" open={open} className="group rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)]">
@@ -27,6 +28,9 @@ function Players({names,score}:{names:readonly [string,string];score?:readonly [
 
 export default function HomeTournamentCard(){
   const now=Date.now();
+  const parts=Object.fromEntries(calendar.formatToParts(now).map(({type,value})=>[type,value]));
+  const today=[parts.year,parts.month,parts.day].join("-");
+  const events=nextTourEvents.filter(event=>event.firstDay>=today);
   // Only an explicit provider-confirmed live state can be placed in the live list.
   // This editorial snapshot contains results and published starts, not a live feed.
   const upcoming=championship.fixtures.filter(match=>match.sessions.some(session=>new Date(session.at).getTime()>=now));
@@ -45,8 +49,8 @@ export default function HomeTournamentCard(){
         <p className="text-xs leading-6 text-[var(--muted)]">نتیجهٔ زنده فعلاً در اسنوکریا نمایش داده نمی‌شود.</p>
         {pending.length>0&&<ul className="mt-1 divide-y divide-[var(--edge)]">{pending.map(match=><li key={match.id} className="space-y-1 py-2" data-pending-match-id={match.id}><p className="text-xs text-[var(--muted)]">{match.round} · زمان برنامه گذشته؛ وضعیت در این کارت تأیید نشده است.</p><Players names={match.names}/></li>)}</ul>}
       </Panel>
-      <Panel title="مسابقات آینده" open={upcoming.length>0}>
-        {upcoming.length===0?<p className="text-xs leading-6 text-[var(--muted)]">زمان مسابقهٔ بعدی هنوز در این کارت ثبت نشده است.</p>:<ul className="divide-y divide-[var(--edge)]">
+      <Panel title="مسابقات آینده" open={upcoming.length+events.length>0}>
+        {upcoming.length===0?<p className="text-xs leading-6 text-[var(--muted)]">برای مسابقهٔ بعدی هنوز ساعت رسمی در این کارت ثبت نشده است.</p>:<ul className="divide-y divide-[var(--edge)]">
           {upcoming.map(match=><li key={match.id} className="space-y-1 py-2 first:pt-0 last:pb-0" data-match-id={match.id}>
             <p className="text-xs font-bold text-[var(--muted)]">{match.round}</p>
             <Players names={match.names}/>
@@ -55,8 +59,15 @@ export default function HomeTournamentCard(){
             </p>)}
           </li>)}
         </ul>}
+        {events.length>0&&<div className="mt-2 border-t border-[var(--edge)] pt-2">
+          <h3 className="mb-1 text-xs font-bold text-[var(--muted)]">تورنمنت‌های بعدی تقویم WST</h3>
+          <ul className="divide-y divide-[var(--edge)]">{events.map(event=><li key={event.id} data-event-id={event.id} className="flex flex-wrap justify-between gap-x-3 py-1.5 text-xs leading-6">
+            <span className="font-bold">{event.title}</span>
+            <span className="text-[var(--muted)]"><time dateTime={event.firstDay}>{day(event.firstDay+"T12:00:00Z")}</time> تا <time dateTime={event.lastDay}>{day(event.lastDay+"T12:00:00Z")}</time></span>
+          </li>)}</ul>
+        </div>}
       </Panel>
-      <Panel title="نتایج قبلی" open={upcoming.length===0}>
+      <Panel title="نتایج قبلی" open={upcoming.length+events.length===0}>
         {championship.results.length===0?<p className="text-xs leading-6 text-[var(--muted)]">نتیجهٔ نهایی ثبت نشده است.</p>:<ul className="divide-y divide-[var(--edge)]">
           {championship.results.map(match=><li key={match.id} className="space-y-1 py-2 first:pt-0 last:pb-0" data-match-id={match.id}>
             <p className="text-xs leading-6 text-[var(--muted)]">{match.round} · <time dateTime={match.at}>{day(match.at)}</time></p>
