@@ -39,6 +39,7 @@ export default function HomeTournamentCard(){
       </div>
       <a href={championship.source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-xs font-bold text-[var(--green)] underline-offset-2 hover:underline">برنامه و پیگیری در WST <ArrowUpRight size={13} aria-hidden="true"/></a>
     </header>
+    <p className="mb-2 text-xs leading-6 text-[var(--muted)]">برنامه و نتایج ثبت‌شده؛ بدون امتیاز زنده</p>
     <div className="space-y-2">
       <Panel title="در جریان">
         <p className="text-xs leading-6 text-[var(--muted)]">نتیجهٔ زنده فعلاً در اسنوکریا نمایش داده نمی‌شود.</p>
