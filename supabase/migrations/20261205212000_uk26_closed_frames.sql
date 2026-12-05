@@ -30,7 +30,7 @@ begin
     where singleton and ms>=pause_until_ms and ms-last_ms>=300000 and (utc_day<budget_day or (utc_day=budget_day and calls<45));
   return found;
 end;
-$;
+$$;
 
 create function public.uk26_pause_sync(until_ms bigint) returns void
 language sql set search_path='' as $$
@@ -51,7 +51,7 @@ begin
           < ((excluded.snapshot->>'observedAt')::bigint,(excluded.snapshot->>'receivedAt')::bigint);
   return found;
 end;
-$;
+$$;
 
 revoke all on function public.uk26_reserve_slot(),public.uk26_pause_sync(bigint),public.uk26_save_snapshot(text,jsonb) from public,anon,authenticated;
 grant execute on function public.uk26_reserve_slot(),public.uk26_pause_sync(bigint),public.uk26_save_snapshot(text,jsonb) to service_role;
