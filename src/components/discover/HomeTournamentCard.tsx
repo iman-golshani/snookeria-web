@@ -76,7 +76,7 @@ const SYNC_WINDOW=8*60*60*1000;
 export default async function HomeTournamentCard(){
   const now=Date.now();
   const today=dayKey(now);
-  const refreshEnabled=Boolean(process.env.SNOOKER_SYNC_SUPABASE_KEY&&process.env.SNOOKER_API_KEY);
+  const refreshEnabled=Boolean(process.env.SNOOKER_SYNC_SUPABASE_KEY&&process.env.SNOOKER_LIVE_API_KEY);
   const candidates=championship.fixtures.filter(match=>!match.result&&(match.id==="uk26-semi-2"||match.id==="uk26-final")
     &&match.sessions.some(({at})=>now>=Date.parse(at)&&now-Date.parse(at)<SYNC_WINDOW));
   const synced=await Promise.all(candidates.map(async match=>[match.id,await getClosedFrames(match.id)] as const));
@@ -120,8 +120,10 @@ export default async function HomeTournamentCard(){
       const backupTotal=backup?((backup as {score?:Score}).score?.reduce((a,b)=>a+b,0)??backup.points.length):0;
       const syncedTotal=synced?synced.framesWon[0]+synced.framesWon[1]:0;
       const useSynced=Boolean(synced&&syncedTotal>0&&syncedTotal>=backupTotal);
+      const syncedFrames=synced?.frames.slice(0,synced.frames.findIndex((row,index)=>row.number!==index+1)<0?synced.frames.length:synced.frames.findIndex((row,index)=>row.number!==index+1))??[];
+      const useSyncedFrames=syncedFrames.length>=(backup?.points.length??0);
       const checkpoint: {checkedAt:string;score?:Score;points:readonly FramePoints[];breaks:readonly (readonly number[])[]}|undefined=useSynced&&synced?{
-        checkedAt:synced.observedAt,score:synced.framesWon,points:synced.frames.map(row=>row.points),breaks:synced.frames.map(row=>row.breaks??[]),
+        checkedAt:synced.observedAt,score:synced.framesWon,points:useSyncedFrames?syncedFrames.map(row=>row.points):backup?.points??[],breaks:useSyncedFrames?syncedFrames.map(row=>row.breaks??[]):backup?.breaks??[],
       }:backup;
       const syncedFinal=useSynced&&synced?.state==="final";
       const recordedScore=checkpoint?.score;
