@@ -19,14 +19,16 @@ export async function GET(){
     if(candidates.length!==1)return Response.json({eventsStatus:events.status,candidates:candidates.length,availableEvents:schedule.length,sample:schedule.slice(0,4).map(({name,start_date,end_date})=>({name,start_date,end_date}))},{headers:{"Cache-Control":"no-store"}});
     const eventId:string=candidates[0].id;
     const matches=await provider("/matches?event_id="+eventId+"&stage=main&per_page=50");
-    const list=Array.isArray(matches.payload?.data)?matches.payload.data:[];
+    type Player={id:string;name:string};
+    const list:{id:string;event?:{id:string};round:string;player_one?:Player;player_two?:Player}[]=Array.isArray(matches.payload?.data)?matches.payload.data:[];
     const teams=list.filter(m=>documentId(m.id,"mt")&&m.event?.id===eventId&&(m.round==="semi_final"||m.round==="final"));
     const options=teams.filter(m=>m.round==="final"||[clean(m.player_one?.name),clean(m.player_two?.name)].sort().join("|")==="wu yize|zhang anda");
     const checks=await Promise.all(options.slice(0,2).map(async m=>{
       const response=await provider("/matches/"+m.id+"/live");
       const d=response.payload?.data, ts=response.payload?.meta;
       const closed=Array.isArray(d?.frames_won)?d.frames_won.reduce((s:number,n:number)=>s+n,0):0;
-      const frames=Array.isArray(d?.frames)?d.frames.filter(f=>Number.isInteger(f.number)&&f.number>0&&f.number<=closed&&Number.isInteger(f.points_one)&&Number.isInteger(f.points_two)):[];
+      const rawFrames: {number:number;points_one:number;points_two:number;breaks_one?:unknown;breaks_two?:unknown}[]=Array.isArray(d?.frames)?d.frames:[];
+      const frames=rawFrames.filter(f=>Number.isInteger(f.number)&&f.number>0&&f.number<=closed&&Number.isInteger(f.points_one)&&Number.isInteger(f.points_two));
       return {round:m.round,matchId:m.id,players:[m.player_one,m.player_two].map(p=>p?{id:p.id,name:p.name}:null),
         responseStatus:response.status,providerState:d?.status??null,completeFrameTally:closed,frameRows:frames.length,
         breakFields:frames.some(f=>Array.isArray(f.breaks_one)&&Array.isArray(f.breaks_two)),lagSeconds:ts?.seconds_behind??null,
