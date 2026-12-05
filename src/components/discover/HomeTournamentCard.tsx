@@ -2,6 +2,7 @@ import {ChevronDown, Trophy} from "lucide-react";
 import Image from "next/image";
 import {playerPortraits} from "./playerPortraits";
 import {championship} from "./tournamentSnapshot";
+import {semiTwoCheckpoint} from "./ukCompletedSemiFrames";
 import {framesForFixture, historicalRounds, type ArchiveMatch, type FramePoints, type ArchiveRound} from "./ukChampionshipArchive";
 
 const zone="Asia/Tehran";
@@ -10,8 +11,7 @@ const timeFormatter=new Intl.DateTimeFormat("fa-IR",{timeZone:zone,hour:"2-digit
 const dayKeyFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"});
 const digits=new Intl.NumberFormat("fa-IR");
 const f=(n:number)=>digits.format(n);
-// One manually verified public scoreboard observation; never treat it as a live feed.
-const semiTwoCheckpoint={score:[2,2] as const, afterFrame:4,checkedAt:"2026-12-05T21:12:00Z"};
+
 
 function dayKey(value:Date|number){
   const parts=Object.fromEntries(dayKeyFormatter.formatToParts(value).map(({type,value})=>[type,value]));
@@ -34,7 +34,7 @@ function MatchLine({names,short,score,compact=false,provisional=false}:{names:Na
       </span>
       <span className="min-w-0 break-words text-xs font-bold leading-5">{names[i]}</span>
     </div>})}
-    <span dir="rtl" aria-label={score?`${provisional?"آخرین ثبت دستی":"نتیجهٔ نهایی"}: ${names[0]} ${f(score[0])}، ${names[1]} ${f(score[1])}`:"نتیجه ثبت نشده"} className="col-start-2 row-start-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-1.5 py-1 text-xs font-black tabular-nums">
+    <span dir="rtl" aria-label={score?`${provisional?"نتیجهٔ فریم‌های پایان‌یافته":"نتیجهٔ نهایی"}: ${names[0]} ${f(score[0])}، ${names[1]} ${f(score[1])}`:"نتیجه ثبت نشده"} className="col-start-2 row-start-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-1.5 py-1 text-xs font-black tabular-nums">
       {score?<><bdi>{f(score[0])}</bdi><span aria-hidden="true">–</span><bdi>{f(score[1])}</bdi></>:"–"}
     </span>
   </div>;
@@ -104,19 +104,25 @@ export default function HomeTournamentCard(){
       const started=match.sessions.some(session=>new Date(session.at).getTime()<=now);
       const names:Names=[match.players[0].name,match.players[1].name];
       const frames=match.result?framesForFixture(match.id,names,match.result.score):undefined;
-      const checkpoint=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<30*60*1000?semiTwoCheckpoint:undefined;
+      const checkpoint=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<45*60*1000?semiTwoCheckpoint:undefined;
+      const checkpointScore:Score|undefined=checkpoint?[checkpoint.points.filter(([a,b])=>Number(a)>Number(b)).length,checkpoint.points.filter(([a,b])=>Number(a)<Number(b)).length]:undefined;
       return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
-          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`ثبت دستی پس از فریم ${f(checkpoint.afterFrame)} · ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
+          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`${f(checkpoint.points.length)} فریم پایان‌یافته · بررسی ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
         </div>
-        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpoint?.score} provisional={Boolean(checkpoint)}/>
+        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpointScore} provisional={Boolean(checkpoint)}/>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
           {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at} title={dateFormatter.format(new Date(session.at))}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
         </div>
         {match.result&&<details className="border-t border-[var(--edge)] pt-1">
           <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">ریز امتیاز فریم‌ها</summary>
           <FrameTable names={names} frames={frames}/>
+        </details>}
+        {checkpoint&&<details className="border-t border-[var(--edge)] pt-1">
+          <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">امتیاز فریم‌های پایان‌یافته</summary>
+          <FrameTable names={names} frames={checkpoint.points}/>
+          <ul className="mt-2 space-y-1 text-xs text-[var(--muted)]">{checkpoint.breaks.map((values,i)=>values.length>0?<li key={i}>بریک ثبت‌شده فریم {f(i+1)}: {values.map(f).join("، ")}</li>:null)}</ul>
         </details>}
       </li>;
     })}</ul>}
