@@ -70,9 +70,17 @@ function ArchivedMatch({match}:{match:ArchiveMatch}){
 export default function HomeTournamentCard(){
   const now=Date.now();
   const today=dayKey(now);
-  const matches=championship.fixtures.map(match=>({
-    ...match,sessions:match.sessions.filter(session=>dayKey(new Date(session.at))===today),
-  })).filter(match=>match.sessions.length>0);
+  const matches=championship.fixtures.map(match=>{
+    const todaySessions=match.sessions.filter(session=>dayKey(new Date(session.at))===today);
+    // Keep the late UK semifinal visible across local midnight while the final score is pending.
+    // This is a limited display window, not evidence of a live status from any feed.
+    const carryOver=!match.result&&match.id==="uk26-semi-2"&&todaySessions.length===0
+      &&match.sessions.some(({at})=>{
+        const start=Date.parse(at);
+        return now>=start&&now-start<8*60*60*1000;
+      });
+    return {...match,carryOver,sessions:carryOver?match.sessions:todaySessions};
+  }).filter(match=>match.sessions.length>0).sort((a,b)=>Number(b.carryOver)-Number(a.carryOver));
   const roundMatches=(filter:(id:string)=>boolean)=>championship.fixtures.flatMap(match=>{
     if(!filter(match.id)||!match.result)return [];
     const names:Names=[match.players[0].name,match.players[1].name];
@@ -95,11 +103,11 @@ export default function HomeTournamentCard(){
       return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
-          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
+          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
         </div>
         <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score}/>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
-          {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
+          {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at} title={dateFormatter.format(new Date(session.at))}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
         </div>
         {match.result&&<details className="border-t border-[var(--edge)] pt-1">
           <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">ریز امتیاز فریم‌ها</summary>
