@@ -55,16 +55,23 @@ export function normalizeLive(envelope, fixture, receivedAt=Date.now()) {
   const behind=envelope.meta?.seconds_behind;
   // No usable freshness metadata means an ongoing result cannot be labeled fresh.
   const observedAt=smallInt(behind,24*60*60) ? receivedAt-behind*1000 : null;
-  const seen=new Set(), frames=[];
+  const seen=new Set(); let frames=[];
+  const completedCount=d.status==="scheduled" ? 0 : d.frames_won[0]+d.frames_won[1];
   if(Array.isArray(d.frames)&&d.frames.length<=35){
     for(const frame of d.frames){
       const n=frame?.number;
-      if(!smallInt(n,35)||n===0||seen.has(n)||!smallInt(frame.points_one,2000)||!smallInt(frame.points_two,2000)) continue;
+      if(!smallInt(n,35)||n===0||n>completedCount||seen.has(n)||!smallInt(frame.points_one,2000)||!smallInt(frame.points_two,2000)||frame.points_one===frame.points_two) continue;
       seen.add(n);
-      frames.push({number:n,points:order(frame.points_one,frame.points_two)});
+      const breaksByPlayer=order(frame.breaks_one,frame.breaks_two).map(list=>Array.isArray(list)
+        ? list.filter(v=>smallInt(v,155)&&v>=50).slice(0,4) : []);
+      frames.push({number:n,points:order(frame.points_one,frame.points_two), ...(breaksByPlayer.some(a=>a.length) ? {breaks:breaksByPlayer.flat(),breaksByPlayer} : {})});
     }
   }
   frames.sort((a,b)=>a.number-b.number);
+  if (d.status!=="scheduled") {
+    const wins=frames.reduce((a,f)=>(a[f.points[0]>f.points[1]?0:1]++,a),[0,0]);
+    if (order(...d.frames_won).some((v,i)=>wins[i]>v)) frames=[];
+  }
   return {
     id:fixture.siteId,
     status:d.status==="live"?"in_play":d.status,
