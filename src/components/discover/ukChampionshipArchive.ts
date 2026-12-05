@@ -9,6 +9,8 @@ export type ArchiveRound = {id:string; label:string; matches:readonly ArchiveMat
 // Main draw match reports lfnr 109555–109578, verified against the event result.
 // Each break belongs to a frame. An empty list means no break was reported, not zero.
 const roundReports:Partial<Record<string,{points:readonly FramePoints[];breaks:readonly (readonly number[])[]}>> = {
+  // Trump–O'Sullivan quarterfinal: frame points from the published match timeline.
+  "qf-2":{points:[[63,13],[0,125],[77,4],[71,0],[66,30],[53,55],[0,95],[85,5],[43,85],[72,48]],breaks:[[],[125],[77],[66],[],[],[95],[],[],[]]},
   "r32-1":{points:[[39,73],[87,0],[45,60],[60,20],[65,56],[115,4],[64,50],[57,48]],breaks:[[],[87],[],[],[52],[56],[],[]]},
   "r32-2":{points:[[0,104],[128,1],[58,45],[52,63],[138,0],[0,75],[62,32],[6,70],[102,11],[0,101],[75,4]],breaks:[[104],[124],[],[51],[134],[75],[62],[66],[91],[101],[75]]},
   "r32-3":{points:[[44,74],[75,39],[59,67],[23,68],[75,47],[86,43],[108,23],[56,9],[46,74],[46,61],[58,2]],breaks:[[],[],[],[63],[51],[],[101],[56],[],[55],[53]]},
