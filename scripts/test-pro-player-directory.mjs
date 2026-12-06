@@ -53,7 +53,7 @@ test("aliases normalize by explicit identity without guessing or changing the si
 
 test("portrait metadata is tied to identity, with source and license", () => {
   const photos = Object.values(proPlayers).filter(player => player.portrait);
-  assert.ok(photos.length >= 12);
+  assert.ok(photos.length >= 22);
   for (const {id, portrait, photoCredit} of photos) {
     assert.match(portrait, /^\/player-photos\/[a-z0-9-]+\.webp$/);
     assert.ok(photoCredit.author, id);
@@ -62,4 +62,23 @@ test("portrait metadata is tied to identity, with source and license", () => {
   }
   assert.equal(proPlayer("Judd Trump")?.portrait, "/player-photos/judd-trump.webp");
   assert.equal(proPlayer("وو یی‌زه")?.portrait, "/player-photos/wu-yize.webp");
+  for (const [id, author, license, sourceFile] of [
+    ["zhao-xintong", "BennyOnTheLoose", "CC-BY-4.0", "Zhao_Xintong_2025.jpg"],
+    ["mark-selby", "Aranka81", "CC-BY-SA-4.0", "Mark_Selby_2020.jpg"],
+    ["barry-hawkins", "Andrej146", "CC0-1.0", "Barry_Hawkins_2025_(cropped).jpg"],
+    ["chris-wakelin", "Andrej146", "CC0-1.0", "Chris_Wakelin_2026_(2).jpg"],
+    ["xiao-guodong", "DerHexer", "CC-BY-SA-4.0", "Xiao_Guodong_at_Snooker_German_Masters_(DerHexer)_2015-02-04_04_(cropped).jpg"],
+    ["ali-carter", "DerHexer", "CC-BY-SA-4.0", "Ali_Carter_at_Snooker_German_Masters_(DerHexer)_2013-02-03_12_(cropped).jpg"],
+    ["zhou-yuelong", "Andrej146", "CC0-1.0", "Zhou_Yuelong_at_2025_German_Masters.jpg"],
+    ["jiang-jun", "Andrej146", "CC0-1.0", "Jiang_Jun_2025_(cropped).jpg"],
+    ["artemijs-zizins", "Andrej146", "CC0-1.0", "Artemijs_Žižins_(cropped).jpg"],
+    ["sahil-nayyar", "SteeveMal", "CC0-1.0", "Sahil_Nayyar1.jpg"],
+  ]) {
+    const photo = photos.find(player => player.id === id);
+    assert.ok(photo, id);
+    assert.equal(photo.portrait, `/player-photos/${id}.webp`);
+    assert.deepEqual(photo.photoCredit, {
+      author, license, source: `https://commons.wikimedia.org/wiki/File:${sourceFile}`,
+    });
+  }
 });
