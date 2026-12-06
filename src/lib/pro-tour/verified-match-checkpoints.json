@@ -5,11 +5,11 @@
       "judd-trump",
       "wu-yize"
     ],
-    "status": "interval",
-    "statusUpdatedAt": "2026-12-06T17:03:19Z",
+    "status": "live",
+    "statusUpdatedAt": "2026-12-06T20:01:23Z",
     "score": [
       6,
-      2
+      3
     ],
     "frames": [
       [
@@ -43,6 +43,10 @@
       [
         77,
         39
+      ],
+      [
+        51,
+        66
       ]
     ],
     "breaks": [
@@ -66,7 +70,8 @@
       [],
       [
         58
-      ]
+      ],
+      []
     ],
     "source": "https://finals.snooker.org/res/index.asp?event=2561"
   }
