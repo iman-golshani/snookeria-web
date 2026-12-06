@@ -14,7 +14,7 @@
     {"id":"anthony-mcgill","name":"آنتونی مک‌گیل","aliases":["Anthony McGill"]},
     {"id":"anton-kazakov","name":"آنتون کازاکوف","aliases":["Anton Kazakov"]},
     {"id":"antoni-kowalski","name":"آنتونی کووالسکی","aliases":["Antoni Kowalski"]},
-    {"id":"artemijs-zizins","name":"آرتمیس ژیژینس","aliases":["Artemijs Žižins","Artemijs Zizins"]},
+    {"id":"artemijs-zizins","name":"آرتمیس ژیژینس","aliases":["Artemijs Žižins","Artemijs Zizins","آرتمیس زیزینس"]},
     {"id":"ashley-carty","name":"اشلی کارتی","aliases":["Ashley Carty"]},
     {"id":"ashley-hugill","name":"اشلی هیوگیل","aliases":["Ashley Hugill"]},
     {"id":"bai-yulu","name":"بای یولو","aliases":["Bai Yulu"]},
@@ -68,7 +68,7 @@
     {"id":"iulian-boiko","name":"یولیان بویکو","aliases":["Iulian Boiko"]},
     {"id":"jack-borwick","name":"جک بوریک","aliases":["Jack Borwick"]},
     {"id":"jack-bradford","name":"جک بردفورد","aliases":["Jack Bradford"]},
-    {"id":"jack-lisowski","name":"جک لیزوفسکی","aliases":["Jack Lisowski"]},
+    {"id":"jack-lisowski","name":"جک لیزوفسکی","aliases":["Jack Lisowski","جک لیسوفسکی"]},
     {"id":"jackson-page","name":"جکسون پیج","aliases":["Jackson Page"]},
     {"id":"jak-jones","name":"جک جونز","aliases":["Jak Jones"]},
     {"id":"jamie-clarke","name":"جیمی کلارک","aliases":["Jamie Clarke"]},
@@ -158,7 +158,7 @@
     {"id":"si-jiahui","name":"سی جیا‌هویی","aliases":["Si Jiahui"]},
     {"id":"simon-blackwell","name":"سایمون بلک‌ول","aliases":["Simon Blackwell"]},
     {"id":"stan-moody","name":"استن مودی","aliases":["Stan Moody"]},
-    {"id":"stephen-maguire","name":"استیون مگوایر","aliases":["Stephen Maguire"]},
+    {"id":"stephen-maguire","name":"استیون مگوایر","aliases":["Stephen Maguire","استیفن مگوایر"]},
     {"id":"steven-hallworth","name":"استیون هال‌ورث","aliases":["Steven Hallworth"]},
     {"id":"steven-wardropper","name":"استیون واردراپر","aliases":["Steven Wardropper"]},
     {"id":"stuart-bingham","name":"استوارت بینگم","aliases":["Stuart Bingham"]},
@@ -166,7 +166,7 @@
     {"id":"su-jinxiong","name":"سو جین‌شیونگ","aliases":["Su Jinxiong"]},
     {"id":"tang-hewen","name":"تانگ هه‌وِن","aliases":["Tang Hewen"]},
     {"id":"thanawat-tirapongpaiboon","name":"تاناوات تیراپونگ‌پایبون","aliases":["Thanawat Tirapongpaiboon","T Tirapongpaiboon"]},
-    {"id":"thepchaiya-un-nooh","name":"تپ‌چایا اون‌نو","aliases":["Thepchaiya Un-Nooh"]},
+    {"id":"thepchaiya-un-nooh","name":"تپ‌چایا اون‌نو","aliases":["Thepchaiya Un-Nooh","تپچایا اون‌نو"]},
     {"id":"tom-ford","name":"تام فورد","aliases":["Tom Ford"]},
     {"id":"vladislav-gradinari","name":"ولادیسلاو گرادیناری","aliases":["Vladislav Gradinari"]},
     {"id":"wang-xinbo","name":"وانگ شین‌بو","aliases":["Wang Xinbo"]},
@@ -187,6 +187,6 @@
     {"id":"zhao-hanyang","name":"ژائو هان‌یانگ","aliases":["Zhao Hanyang"]},
     {"id":"zhao-xintong","name":"ژائو شین‌تونگ","aliases":["Zhao Xintong"]},
     {"id":"zhou-yichen","name":"ژو یی‌چن","aliases":["Zhou Yichen"]},
-    {"id":"zhou-yuelong","name":"ژو یوه‌لونگ","aliases":["Zhou Yuelong"]}
+    {"id":"zhou-yuelong","name":"ژو یوه‌لونگ","aliases":["Zhou Yuelong","ژو یوئلونگ"]}
   ]
 }
