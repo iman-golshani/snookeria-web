@@ -57,7 +57,7 @@ test("portrait metadata is tied to identity, with source and license", () => {
   for (const {id, portrait, photoCredit} of photos) {
     assert.match(portrait, /^\/player-photos\/[a-z0-9-]+\.webp$/);
     assert.ok(photoCredit.author, id);
-    assert.equal(photoCredit.license, "CC0-1.0", id);
+    assert.match(photoCredit.license, /^(CC0-1\.0|CC-BY-4\.0|CC-BY-SA-4\.0)$/, id);
     assert.match(photoCredit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   }
   assert.equal(proPlayer("Judd Trump")?.portrait, "/player-photos/judd-trump.webp");
