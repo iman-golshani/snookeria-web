@@ -11,6 +11,7 @@ import {
   Flag,
 } from "lucide-react";
 
+import CompetitionSwitcher from "@/components/discover/CompetitionSwitcher";
 import { shootoutSupabase } from "@/lib/supabase/shootout";
 
 type MatchStatus = "waiting" | "live" | "finished";
@@ -192,6 +193,9 @@ export default function LivePage() {
   return (
     <main className="min-h-screen bg-[var(--page)] px-4 pb-28 pt-6 text-white">
       <div className="mx-auto max-w-4xl">
+        <div className="mb-5">
+          <CompetitionSwitcher active="academy" />
+        </div>
         <header className="mb-5 text-center">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-red-500/20 bg-red-500/10 text-red-500">
             <Radio size={19} />
