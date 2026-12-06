@@ -1,5 +1,6 @@
 import eventsJson from "./season-events.json";
-import rankings from "./season-rankings.json";
+import rawRankings from "./season-rankings.json";
+import {proMatchNames,proPlayerName,proPlayers} from "./player-directory.mjs";
 import {championship} from "@/components/discover/tournamentSnapshot";
 import {framesForFixture,publishedFixtureBreaks,historicalRounds} from "@/components/discover/ukChampionshipArchive";
 
@@ -17,6 +18,20 @@ export type TourMatch = {
 export type TourRound = {label:string;matches:readonly TourMatch[]};
 export type TourEvent = {id:string;title:string;start:string;end:string;kind:string;venue?:string;rounds?:readonly TourRound[]};
 const calendar = eventsJson as unknown as readonly TourEvent[];
+function displayRounds(rounds: readonly TourRound[]): TourRound[] {
+  return rounds.map(round => ({
+    ...round,
+    matches: round.matches.map(match => ({...match, names:proMatchNames(match.names)})),
+  }));
+}
+const displayCalendar = calendar.map(event =>
+  event.rounds ? {...event, rounds:displayRounds(event.rounds)} : event
+);
+const rankings = {
+  ...rawRankings,
+  world: rawRankings.world.map(row => ({...row,name:proPlayerName(row.name)})),
+  oneYear: rawRankings.oneYear.map(row => ({...row,name:proPlayerName(row.name)})),
+};
 const tehran=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"});
 
 function ukRounds(): TourRound[] {
@@ -38,8 +53,9 @@ function ukRounds(): TourRound[] {
 }
 
 export function currentSeason() {
-  const events = calendar.map(e=>e.id==="uk"?{...e,rounds:ukRounds()}:e);
-  return {season:"2026/27",endDate:events.at(-1)?.end??"2027-05-03", events,rankings};
+  // Raw UK names remain untouched until every frame/report lookup is complete.
+  const events = displayCalendar.map(e=>e.id==="uk"?{...e,rounds:displayRounds(ukRounds())}:e);
+  return {season:"2026/27",endDate:events.at(-1)?.end??"2027-05-03", events,rankings,players:proPlayers};
 }
 export function eventStatus(e:TourEvent,now:Date):"active"|"upcoming"|"archived" {
   const parts=Object.fromEntries(tehran.formatToParts(now).map(({type,value})=>[type,value]));
