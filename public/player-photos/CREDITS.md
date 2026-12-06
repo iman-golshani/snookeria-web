@@ -11,3 +11,6 @@ These are resized square crops of the photos identified below. All are CC0 1.0; 
 - `ding-junhui.webp` (دینگ جونهوی): [source](https://commons.wikimedia.org/wiki/File:Ding_Junhui_with_fans.jpg), Pete from Liverpool, UK, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - `mark-williams.webp` (مارک ویلیامز): [source](https://commons.wikimedia.org/wiki/File:MarkWilliams2025Masters.jpg), Kroome111, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - `ronnie-osullivan.webp` (رانی اُ‌سالیوان): [source](https://commons.wikimedia.org/wiki/File:Ronnie_O'Sullivan_2026_(3).jpg), Andrej146, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `yuan-sijun.webp` (یوان سی‌جون): [source](https://commons.wikimedia.org/wiki/File:Yuan_Sijun_2025.jpg), Andrej146, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `john-higgins.webp` (جان هیگینز): [source](https://commons.wikimedia.org/wiki/File:John_Higgins_2026_(2).jpg), Andrej146, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `mark-allen.webp` (مارک آلن): [source](https://commons.wikimedia.org/wiki/File:Mark_Allen_in_2024.jpg), BennyOnTheLoose, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
