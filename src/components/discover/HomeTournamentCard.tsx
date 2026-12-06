@@ -1,4 +1,5 @@
-import {ChevronDown, Trophy} from "lucide-react";
+import {ChevronDown, ChevronLeft, Trophy} from "lucide-react";
+import Link from "next/link";
 import Image from "next/image";
 import {playerPortraits} from "./playerPortraits";
 import {championship} from "./tournamentSnapshot";
@@ -99,7 +100,10 @@ export default function HomeTournamentCard(){
   ];
   return <section id="pro-tournaments" aria-labelledby="pro-tournaments-title" dir="rtl" className="app-card mx-3 mb-4 p-3 sm:p-4">
     <header className="mb-3">
-      <h2 id="pro-tournaments-title" className="flex items-center gap-2 text-base font-black"><Trophy size={18} aria-hidden="true" className="text-[var(--green)]"/> {matches.length>0?"مسابقات امروز":championship.title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="pro-tournaments-title" className="flex items-center gap-2 text-base font-black"><Trophy size={18} aria-hidden="true" className="text-[var(--green)]"/> {matches.length>0?"مسابقات امروز":championship.title}</h2>
+        <Link href="/tournaments" className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-3 text-xs font-bold text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green)]">تقویم و آرشیو<ChevronLeft size={15} aria-hidden="true"/></Link>
+      </div>
       {matches.length>0&&<p className="mt-1 text-xs leading-6 text-[var(--muted)]">{championship.title} · {dateFormatter.format(now)} · ساعت تهران</p>}
     </header>
     {matches.length>0&&<ul className="mb-3 space-y-2">{matches.map(match=>{
