@@ -61,12 +61,16 @@ export function MatchRow({m,shootout=false}:{m:TourMatch;shootout?:boolean}){
   </details></li>;
 }
 
-export function EventMatches({event,compact=false}:{event:TourEvent;compact?:boolean}){
+export function EventMatches({event,compact=false,now=Date.now()}:{event:TourEvent;compact?:boolean;now?:number}){
   if(!event.rounds?.length)return <section className={card}><p className="text-sm font-bold">برنامهٔ بازی‌ها</p><p className={"mt-2 "+caption}>زوج‌های تأییدشده برای نمایش در دسترس نیستند.</p><ul className="mt-2"><MatchRow m={{names:[null,null]}}/></ul></section>;
   if(compact){
-    const first=event.rounds[0], matches=first.matches.slice(0,4);
+    const first=event.rounds[0];
+    const timed=first.matches.filter(m=>m.at&&!m.score).sort((a,b)=>Date.parse(a.at!)-Date.parse(b.at!));
+    // A scheduled slot is not evidence that a game has started or finished.
+    const candidates=timed.filter(m=>Date.parse(m.at!)>=now-(event.id==="shootout"?15:90)*60_000);
+    const matches=event.id==="uk"?first.matches:candidates.slice(0,4);
     return <section aria-label="برنامه و نتیجه" className={card}><p className="mb-1 flex items-center gap-2 text-sm font-black"><Trophy size={17} aria-hidden="true" className="text-[var(--green)]"/>{event.title} · {first.label}</p>
-      <ul className="divide-y divide-[var(--edge)]">{matches.map((m,i)=><MatchRow key={i} m={m} shootout={event.id==="shootout"}/>)}</ul>
+      {matches.length?<ul className="divide-y divide-[var(--edge)]">{matches.map((m,i)=><MatchRow key={i} m={m} shootout={event.id==="shootout"}/>)}</ul>:<p className={caption}>زمان یا بازیکنان دور بعدی هنوز تأیید نشده‌اند.</p>}
       <Link href={"/tournaments/"+event.id} className="mt-2 inline-flex min-h-10 items-center gap-1 text-xs font-bold text-[var(--accent)]">همهٔ مسابقه‌ها و جزئیات<ChevronLeft size={15} aria-hidden="true"/></Link>
     </section>;
   }

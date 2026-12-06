@@ -19,7 +19,7 @@ export default function TournamentsPage(){
       </div>
       <div className="space-y-2">
         <SectionTitle>{active.length?"رویدادهای در حال برگزاری":"نزدیک‌ترین رویداد"}</SectionTitle>
-        {active.length?active.map(e=><EventMatches key={e.id} event={e} compact/>):upcoming.length?<ul><EventTile event={upcoming[0]} flag="مسابقهٔ بعدی"/></ul>:<p className="text-xs text-[var(--muted)]">در حال حاضر مسابقه‌ای در تقویم نیست.</p>}
+        {active.length?active.map(e=><EventMatches key={e.id} event={e} compact now={now.getTime()}/>):upcoming.length?<ul><EventTile event={upcoming[0]} flag="مسابقهٔ بعدی"/></ul>:<p className="text-xs text-[var(--muted)]">در حال حاضر مسابقه‌ای در تقویم نیست.</p>}
       </div>
       <div><SectionTitle>تقویم تا پایان فصل</SectionTitle><ul className="grid gap-2 sm:grid-cols-2">{upcoming.map((e,i)=><EventTile key={e.id} event={e} flag={i===0?"مسابقهٔ بعدی":undefined}/>)}</ul></div>
       <div><SectionTitle>آرشیو نتایج فصل</SectionTitle><ul className="grid gap-2 sm:grid-cols-2">{past.map(e=><EventTile key={e.id} event={e}/>)}</ul></div>
