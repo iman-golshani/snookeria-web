@@ -53,11 +53,11 @@ test("aliases normalize by explicit identity without guessing or changing the si
 
 test("portrait metadata is tied to identity, with source and license", () => {
   const photos = Object.values(proPlayers).filter(player => player.portrait);
-  assert.ok(photos.length >= 22);
+  assert.ok(photos.length >= 27);
   for (const {id, portrait, photoCredit} of photos) {
     assert.match(portrait, /^\/player-photos\/[a-z0-9-]+\.webp$/);
     assert.ok(photoCredit.author, id);
-    assert.match(photoCredit.license, /^(CC0-1\.0|CC-BY-4\.0|CC-BY-SA-4\.0)$/, id);
+    assert.match(photoCredit.license, /^(CC0-1\.0|CC-BY-4\.0|CC-BY-SA-(?:3|4)\.0)$/, id);
     assert.match(photoCredit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   }
   assert.equal(proPlayer("Judd Trump")?.portrait, "/player-photos/judd-trump.webp");
@@ -73,6 +73,11 @@ test("portrait metadata is tied to identity, with source and license", () => {
     ["jiang-jun", "Andrej146", "CC0-1.0", "Jiang_Jun_2025_(cropped).jpg"],
     ["artemijs-zizins", "Andrej146", "CC0-1.0", "Artemijs_Žižins_(cropped).jpg"],
     ["sahil-nayyar", "SteeveMal", "CC0-1.0", "Sahil_Nayyar1.jpg"],
+    ["jack-lisowski", "Bill da Flute", "CC-BY-SA-3.0", "Jack_Lisowski_PHC_2016.jpg"],
+    ["stephen-maguire", "DerHexer (photo), Spike (crop/color)", "CC-BY-SA-4.0", "Stephen_Maguire_at_Snooker_German_Masters_2015-02-04_03.jpg"],
+    ["jak-jones", "Bill da Flute", "CC-BY-SA-3.0", "Jak_Jones_PHC_2016-3.jpg"],
+    ["xu-si", "Bill da Flute", "CC-BY-SA-3.0", "Xu_Si_PHC_2017-7.jpg"],
+    ["luca-brecel", "Bill da Flute", "CC-BY-SA-3.0", "Luca_Brecel_EuM_2022-1.jpg"],
   ]) {
     const photo = photos.find(player => player.id === id);
     assert.ok(photo, id);
