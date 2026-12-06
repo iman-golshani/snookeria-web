@@ -2,6 +2,7 @@ import {ChevronDown, ChevronLeft, Trophy} from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import {playerPortraits} from "./playerPortraits";
+import {proPlayerName} from "@/lib/pro-tour/player-directory.mjs";
 import {championship} from "./tournamentSnapshot";
 import {semiTwoCheckpoint} from "./ukCompletedSemiFrames";
 import {framesForFixture, publishedFixtureBreaks, historicalRounds, type ArchiveMatch, type FramePoints, type ArchiveRound} from "./ukChampionshipArchive";
@@ -28,14 +29,14 @@ function initials(name:string){
 
 function MatchLine({names,short,score,compact=false,provisional=false}:{names:Names;short?:Names;score?:Score;compact?:boolean;provisional?:boolean}){
   return <div dir="rtl" className="grid min-w-0 w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2">
-    {([0,1] as const).map(i=>{const portrait=playerPortraits[names[i]];return <div key={i} className={`row-start-1 min-w-0 items-center gap-1.5 ${i===0?"col-start-1 flex":"col-start-3 flex flex-row-reverse text-left"}`}>
+    {([0,1] as const).map(i=>{const name=proPlayerName(names[i]);const portrait=playerPortraits[name];return <div key={i} className={`row-start-1 min-w-0 items-center gap-1.5 ${i===0?"col-start-1 flex":"col-start-3 flex flex-row-reverse text-left"}`}>
       <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface)] text-[10px] font-black text-[var(--green)] ${compact?"size-6":"size-8"}`} aria-hidden="true">
-        {short?.[i]??initials(names[i])}
+        {short?.[i]??initials(name)}
         {portrait&&<Image src={portrait.src} alt="" width={32} height={32} unoptimized className="absolute inset-0 size-full object-cover"/>}
       </span>
-      <span className="min-w-0 break-words text-xs font-bold leading-5">{names[i]}</span>
+      <span className="min-w-0 break-words text-xs font-bold leading-5">{name}</span>
     </div>})}
-    <span dir="rtl" aria-label={score?`${provisional?"نتیجهٔ فریم‌های پایان‌یافته":"نتیجهٔ نهایی"}: ${names[0]} ${f(score[0])}، ${names[1]} ${f(score[1])}`:"نتیجه ثبت نشده"} className="col-start-2 row-start-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-1.5 py-1 text-xs font-black tabular-nums">
+    <span dir="rtl" aria-label={score?`${provisional?"نتیجهٔ فریم‌های پایان‌یافته":"نتیجهٔ نهایی"}: ${proPlayerName(names[0])} ${f(score[0])}، ${proPlayerName(names[1])} ${f(score[1])}`:"نتیجه ثبت نشده"} className="col-start-2 row-start-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--surface)] px-1.5 py-1 text-xs font-black tabular-nums">
       {score?<><bdi>{f(score[0])}</bdi><span aria-hidden="true">–</span><bdi>{f(score[1])}</bdi></>:"–"}
     </span>
   </div>;
@@ -47,8 +48,8 @@ function FrameTable({names,frames,breaks}:{names:Names;frames?:readonly FramePoi
     <caption className="pb-2 text-right font-bold text-[var(--ink)]">امتیاز هر فریم</caption>
     <thead className="text-[var(--muted)]"><tr className="border-b border-[var(--edge)]">
       <th scope="col" className="w-[18%] py-1.5">فریم</th>
-      <th scope="col" className="break-words px-1 py-1.5 leading-5">{names[0]}</th>
-      <th scope="col" className="break-words px-1 py-1.5 leading-5">{names[1]}</th>
+      <th scope="col" className="break-words px-1 py-1.5 leading-5">{proPlayerName(names[0])}</th>
+      <th scope="col" className="break-words px-1 py-1.5 leading-5">{proPlayerName(names[1])}</th>
       {breaks&&<th scope="col" className="w-[24%] px-1 py-1.5 leading-5">بریک ثبت‌شده</th>}
     </tr></thead>
     <tbody>{frames.map(([a,b],i)=><tr key={i} data-frame-number={i+1} className="border-b border-[var(--edge)] last:border-b-0">
