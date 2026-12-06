@@ -1,0 +1,27 @@
+{
+  "ukFinal": {
+    "fixtureId": "uk26-final",
+    "playerIds": [
+      "judd-trump",
+      "wu-yize"
+    ],
+    "status": "live",
+    "statusUpdatedAt": "2026-12-06T13:24:08Z",
+    "score": [
+      1,
+      0
+    ],
+    "frames": [
+      [
+        75,
+        0
+      ]
+    ],
+    "breaks": [
+      [
+        75
+      ]
+    ],
+    "source": "https://www.wst.tv/match-centre/3f975703-2e6a-4b6a-a00f-fb6ce9c32379"
+  }
+}

@@ -4,7 +4,8 @@ import Image from "next/image";
 import {playerPortraits} from "./playerPortraits";
 import {proPlayerName} from "@/lib/pro-tour/player-directory.mjs";
 import {championship} from "./tournamentSnapshot";
-import {semiTwoCheckpoint} from "./ukCompletedSemiFrames";
+import {ukFixtureMatch} from "@/lib/pro-tour/uk-match-projection";
+import {tourMatchLabels,tourMatchPresentation} from "@/lib/pro-tour/match-status.mjs";
 import {framesForFixture, publishedFixtureBreaks, historicalRounds, type ArchiveMatch, type FramePoints, type ArchiveRound} from "./ukChampionshipArchive";
 
 const zone="Asia/Tehran";
@@ -78,14 +79,14 @@ export default function HomeTournamentCard(){
   const today=dayKey(now);
   const scheduled=championship.fixtures.map(match=>{
     const todaySessions=match.sessions.filter(session=>dayKey(new Date(session.at))===today);
-    // Keep the late UK semifinal visible across local midnight while the final score is pending.
+    // Keep a pending late UK match visible across midnight for a bounded window.
     // This is a limited display window, not evidence of a live status from any feed.
-    const carryOver=!match.result&&match.id==="uk26-semi-2"&&todaySessions.length===0
+    const carryOver=!match.result&&(match.id==="uk26-semi-2"||match.id==="uk26-final")&&todaySessions.length===0
       &&match.sessions.some(({at})=>{
         const start=Date.parse(at);
         return now>=start&&now-start<8*60*60*1000;
       });
-    return {...match,carryOver,sessions:carryOver?match.sessions:todaySessions};
+    return {fixture:match, carryOver, sessions:carryOver?match.sessions:todaySessions};
   }).filter(match=>match.sessions.length>0);
   const pendingOvernight=scheduled.filter(match=>match.carryOver);
   const matches=pendingOvernight.length>0?pendingOvernight:scheduled;
@@ -107,32 +108,27 @@ export default function HomeTournamentCard(){
       </div>
       {matches.length>0&&<p className="mt-1 text-xs leading-6 text-[var(--muted)]">{championship.title} · {dateFormatter.format(now)} · ساعت تهران</p>}
     </header>
-    {matches.length>0&&<ul className="mb-3 space-y-2">{matches.map(match=>{
-      const started=match.sessions.some(session=>new Date(session.at).getTime()<=now);
+    {matches.length>0&&<ul className="mb-3 space-y-2">{matches.map(({fixture:match,sessions,carryOver})=>{
       const names:Names=[match.players[0].name,match.players[1].name];
-      const frames=match.result?framesForFixture(match.id,names,match.result.score):undefined;
-      const checkpoint=match.id==="uk26-semi-2"&&!match.result&&now>=Date.parse(semiTwoCheckpoint.checkedAt)&&now-Date.parse(semiTwoCheckpoint.checkedAt)<45*60*1000?semiTwoCheckpoint:undefined;
-      const recordedScore=(checkpoint as {score?:Score}|undefined)?.score;
-      const checkpointScore:Score|undefined=checkpoint?(recordedScore??[checkpoint.points.filter(([a,b])=>Number(a)>Number(b)).length,checkpoint.points.filter(([a,b])=>Number(a)<Number(b)).length]):undefined;
-      const closedFrames=checkpointScore?checkpointScore[0]+checkpointScore[1]:0;
-      return <li key={match.id} data-match-id={match.id} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
+      const data=ukFixtureMatch(match,now);
+      const state=tourMatchPresentation(data,now);
+      const provisional=state!=="finished";
+      const score=data.score;
+      const label=state==="stale"&&score?"آخرین نتیجهٔ ثبت‌شده":tourMatchLabels[state];
+      const closedFrames=score?score[0]+score[1]:0;
+      return <li key={match.id} data-match-id={match.id} data-match-state={state} className="space-y-2 rounded-xl border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-black text-[var(--ink)]">{match.round}</p>
-          <p className="text-xs leading-5 text-[var(--muted)]">{match.result?"نتیجهٔ نهایی":checkpoint?`${f(closedFrames)} فریم پایان‌یافته · بررسی ${timeFormatter.format(new Date(checkpoint.checkedAt))}`:match.carryOver?"از شب گذشته · نتیجهٔ نهایی در انتظار تأیید":started?"نتیجه هنوز ثبت نشده":"برنامه‌ریزی‌شده"}</p>
+          <p className="text-xs leading-5 text-[var(--muted)]">{label}{carryOver?" · از شب گذشته":null}{data.statusUpdatedAt&&<> · بررسی <time dateTime={data.statusUpdatedAt}>{timeFormatter.format(new Date(data.statusUpdatedAt))}</time></>}</p>
         </div>
-        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={match.result?.score??checkpointScore} provisional={Boolean(checkpoint)}/>
+        <MatchLine names={names} short={[match.players[0].initials,match.players[1].initials]} score={score} provisional={provisional}/>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-6 text-[var(--muted)]">
-          {match.sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at} title={dateFormatter.format(new Date(session.at))}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
+          {sessions.map(session=><span key={session.at} className="inline-flex items-baseline gap-1">{session.label&&<span>{session.label}:</span>}<time dateTime={session.at} title={dateFormatter.format(new Date(session.at))}><bdi>{timeFormatter.format(new Date(session.at))}</bdi></time></span>)}
         </div>
-        {match.result&&<details className="border-t border-[var(--edge)] pt-1">
-          <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">ریز امتیاز فریم‌ها</summary>
-          <FrameTable names={names} frames={frames}/>
-        </details>}
-        {checkpoint&&<details className="border-t border-[var(--edge)] pt-1">
-          <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">امتیاز فریم‌های پایان‌یافته</summary>
-          <FrameTable names={names} frames={checkpoint.points}/>
-          {closedFrames>checkpoint.points.length&&<p className="mt-2 text-xs text-[var(--muted)]">نتیجهٔ فریم {f(closedFrames)} ثبت شده؛ ریز امتیاز هنوز منتشر نشده.</p>}
-          <ul className="mt-2 space-y-1 text-xs text-[var(--muted)]">{checkpoint.breaks.map((values,i)=>values.length>0?<li key={i}>بریک ثبت‌شده فریم {f(i+1)}: {values.map(f).join("، ")}</li>:null)}</ul>
+        {(state==="finished"||closedFrames>0)&&<details open={provisional && state!=="stale" ? true : undefined} className="border-t border-[var(--edge)] pt-1">
+          <summary className="min-h-8 cursor-pointer text-xs font-bold leading-7 text-[var(--green)]">{provisional?"امتیاز فریم‌های پایان‌یافته":"ریز امتیاز فریم‌ها"}</summary>
+          <FrameTable names={names} frames={data.frames} breaks={data.breaks}/>
+          {provisional&&data.frames?.length&&data.frames.length<closedFrames?<p className="mt-2 text-xs text-[var(--muted)]">نتیجهٔ {f(closedFrames)} فریم ثبت شده؛ ریز امتیاز همهٔ فریم‌ها هنوز منتشر نشده.</p>:null}
         </details>}
       </li>;
     })}</ul>}
