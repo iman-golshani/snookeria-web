@@ -1,13 +1,15 @@
 import Link from "next/link";
 import {Trophy,ChevronLeft} from "lucide-react";
 import {currentSeason,eventStatus} from "@/lib/pro-tour/season";
+import {tourMatchPresentation} from "@/lib/pro-tour/match-status.mjs";
 import {EventMatches,EventTile,SectionTitle} from "@/components/discover/ProTourUi";
 import CompetitionSwitcher from "@/components/discover/CompetitionSwitcher";
 
-export const revalidate=300;
+export const dynamic="force-dynamic";
 export default function TournamentsPage(){
-  const {events}=currentSeason(), now=new Date();
+  const now=new Date(), {events}=currentSeason(now.getTime());
   const active=events.filter(e=>eventStatus(e,now)==="active");
+  const hasLive=active.some(e=>e.rounds?.some(r=>r.matches.some(m=>tourMatchPresentation(m,now.getTime())==="live")));
   const upcoming=events.filter(e=>eventStatus(e,now)==="upcoming");
   const past=events.filter(e=>eventStatus(e,now)==="archived").reverse();
   return <main className="app-page" dir="rtl"><div className="app-shell space-y-5">
@@ -19,7 +21,7 @@ export default function TournamentsPage(){
         <Link href="/tournaments/rankings" className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 text-xs font-bold text-[var(--accent)]"><Trophy size={16} aria-hidden="true"/>رنکینگ<ChevronLeft size={13} aria-hidden="true"/></Link>
       </div>
       <div className="space-y-2">
-        <SectionTitle>{active.length?"رویدادهای در حال برگزاری":"نزدیک‌ترین رویداد"}</SectionTitle>
+        <SectionTitle>{hasLive?"رویدادهای در حال برگزاری":active.length?"رویدادهای این بازه":"نزدیک‌ترین رویداد"}</SectionTitle>
         {active.length?active.map(e=><EventMatches key={e.id} event={e} compact now={now.getTime()}/>):upcoming.length?<ul><EventTile event={upcoming[0]} flag="مسابقهٔ بعدی"/></ul>:<p className="text-xs text-[var(--muted)]">در حال حاضر مسابقه‌ای در تقویم نیست.</p>}
       </div>
       <div><SectionTitle>تقویم تا پایان فصل</SectionTitle><ul className="grid gap-2 sm:grid-cols-2">{upcoming.map((e,i)=><EventTile key={e.id} event={e} flag={i===0?"مسابقهٔ بعدی":undefined}/>)}</ul></div>

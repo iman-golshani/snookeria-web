@@ -2,12 +2,15 @@ import eventsJson from "./season-events.json";
 import rawRankings from "./season-rankings.json";
 import {proMatchNames,proPlayerName,proPlayers} from "./player-directory.mjs";
 import {championship} from "@/components/discover/tournamentSnapshot";
-import {framesForFixture,publishedFixtureBreaks,historicalRounds} from "@/components/discover/ukChampionshipArchive";
+import {historicalRounds} from "@/components/discover/ukChampionshipArchive";
+import {ukFixtureMatch} from "./uk-match-projection";
 
 type Pair = readonly [number,number];
 export type TourMatch = {
   names: readonly [string|null,string|null];
   score?: Pair;
+  status?: "scheduled"|"live"|"interval"|"finished";
+  statusUpdatedAt?: string;
   frames?: readonly Pair[];
   breaks?: readonly (readonly number[])[];
   at?: string;
@@ -21,7 +24,11 @@ const calendar = eventsJson as unknown as readonly TourEvent[];
 function displayRounds(rounds: readonly TourRound[]): TourRound[] {
   return rounds.map(round => ({
     ...round,
-    matches: round.matches.map(match => ({...match, names:proMatchNames(match.names)})),
+    matches: round.matches.map(match => ({
+      ...match,
+      names:proMatchNames(match.names),
+      status:match.status ?? (match.score ? "finished" : match.at || match.sessions?.length ? "scheduled" : undefined),
+    })),
   }));
 }
 const displayCalendar = calendar.map(event =>
@@ -34,17 +41,9 @@ const rankings = {
 };
 const tehran=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"});
 
-function ukRounds(): TourRound[] {
+function ukRounds(now:number): TourRound[] {
   const fixtures = championship.fixtures;
-  const rows = fixtures.map(match=>{
-    const names=[match.players[0].name,match.players[1].name] as const;
-    return {
-      names, at:match.sessions[0]?.at, sessions:match.sessions,
-      score:match.result?.score,
-      frames:match.result?framesForFixture(match.id,names,match.result.score):undefined,
-      breaks:match.result?publishedFixtureBreaks(match.id):undefined,
-    };
-  });
+  const rows = fixtures.map(fixture=>ukFixtureMatch(fixture,now));
   return [
     {label:"فینال",matches:rows.filter((_,i)=>fixtures[i].id==="uk26-final")},
     {label:"نیمه‌نهایی",matches:rows.filter((_,i)=>fixtures[i].id.startsWith("uk26-semi-"))},
@@ -52,9 +51,9 @@ function ukRounds(): TourRound[] {
   ];
 }
 
-export function currentSeason() {
+export function currentSeason(now=Date.now()) {
   // Raw UK names remain untouched until every frame/report lookup is complete.
-  const events = displayCalendar.map(e=>e.id==="uk"?{...e,rounds:displayRounds(ukRounds())}:e);
+  const events = displayCalendar.map(e=>e.id==="uk"?{...e,rounds:displayRounds(ukRounds(now))}:e);
   return {season:"2026/27",endDate:events.at(-1)?.end??"2027-05-03", events,rankings,players:proPlayers};
 }
 export function eventStatus(e:TourEvent,now:Date):"active"|"upcoming"|"archived" {
