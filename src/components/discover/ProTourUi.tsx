@@ -1,0 +1,82 @@
+import Link from "next/link";
+import {CalendarDays,ChevronDown,ChevronLeft,Radio,Trophy} from "lucide-react";
+import {type TourEvent,type TourMatch} from "@/lib/pro-tour/season";
+import {playerPortraits} from "./playerPortraits";
+import Image from "next/image";
+
+const num=new Intl.NumberFormat("fa-IR");
+const dayFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",day:"numeric",month:"long",year:"numeric"});
+const timeFmt=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const kind:Record<string,string>={ranking:"رنکینگ",invitational:"دعوتی",qualifying:"انتخابی"};
+export const fa=(n:number)=>num.format(n);
+export const day=(date:string)=>dayFmt.format(new Date(date.length===10?date+"T12:00:00Z":date));
+const card="rounded-2xl border border-[var(--edge)] bg-[var(--surface)] p-3 sm:p-4";
+const caption="text-xs leading-6 text-[var(--muted)]";
+
+export function AcademyLink(){
+  return <section aria-labelledby="academy-matches" className={card}>
+    <h2 id="academy-matches" className="mb-2 flex scroll-mt-20 items-center gap-2 text-sm font-black"><Radio size={18} aria-hidden="true" className="text-[var(--accent)]"/>مسابقات داخلی اسنوکریا</h2>
+    <Link href="/live" className="flex items-center justify-between gap-2 rounded-xl bg-[var(--accent-soft)] p-3 text-xs font-bold">
+      <span>نتایج زندهٔ مسابقات آکادمی</span><ChevronLeft size={16} aria-hidden="true"/>
+    </Link>
+  </section>;
+}
+
+export function EventTile({event,flag}:{event:TourEvent;flag?:string}){
+  return <li data-tour-event={event.id}><Link href={"/tournaments/"+event.id} className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-[var(--edge)] bg-[var(--surface)] p-2.5 hover:bg-[var(--surface-raised)] focus-visible:outline-2 focus-visible:outline-[var(--green)]">
+    <span className="min-w-0">
+      <span className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold">{event.title} {flag&&<span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] text-[var(--accent)]">{flag}</span>}</span>
+      <span className={"block "+caption}>{event.start===event.end?day(event.start):day(event.start)+" تا "+day(event.end)}{event.venue?" · "+event.venue:""}</span>
+    </span>
+    <span className="flex shrink-0 items-center gap-1 text-[10px] text-[var(--muted)]">{kind[event.kind]}<ChevronLeft size={15} aria-hidden="true"/></span>
+  </Link></li>;
+}
+
+export function MatchRow({m,shootout=false}:{m:TourMatch;shootout?:boolean}){
+  const hasScore=Boolean(m.score), title=m.score?"نتیجهٔ ثبت‌شده":"بدون نتیجه";
+  const line=<div className="w-full min-w-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 text-xs font-bold">
+      {m.names.map((name,i)=>{
+        const p=name?playerPortraits[name]:undefined;
+        return <span key={i} className={(i===0?"col-start-1 ":"col-start-3 flex-row-reverse text-left ")+"row-start-1 flex min-w-0 items-center gap-1.5 leading-5"}>
+          {p&&<Image src={p.src} alt="" width={24} height={24} unoptimized className="size-6 shrink-0 rounded-full object-cover"/>}
+          {name?<bdi className="min-w-0 break-words">{name}</bdi>:<span className="text-[var(--muted)]">هنوز مشخص نیست</span>}
+        </span>;
+      })}
+      <span dir="ltr" aria-label={title} className="col-start-2 row-start-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 font-black tabular-nums">{m.score?m.score.map(fa).join("–"):"–"}</span>
+    </div>
+    {!!(m.sessions?.length||m.at)&&<p className={"mt-1 "+caption}>{(m.sessions??(m.at?[{at:m.at,label:undefined}]:[])).map(({at,label})=><time key={at} dateTime={at} className="me-3 inline-block">{label?label+": ":""}{day(at)}، {timeFmt.format(new Date(at))}{m.estimated?" (حدودی)":""}</time>)}<span>به وقت تهران</span></p>}
+  </div>;
+  if(!hasScore) return <li data-tour-fixture="scheduled" className="px-2 py-2.5">{line}</li>;
+  return <li data-tour-fixture="result"><details className="group/match">
+    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-2.5 [&::-webkit-details-marker]:hidden">{line}<ChevronDown size={15} aria-hidden="true" className="shrink-0 text-[var(--muted)] group-open/match:rotate-180"/></summary>
+    <div className="rounded-xl bg-[var(--surface-raised)] p-2.5">
+      {!m.frames?.length?<p className={caption}>{shootout?"امتیازهای روی کارت، نتیجهٔ تک‌فریم مسابقه‌اند.":"ریز امتیاز فریم‌های این بازی ثبت نشده است."}</p>:
+      <table className="w-full table-fixed text-center text-xs tabular-nums"><caption className="pb-2 text-right font-bold">ریز امتیاز فریم‌ها</caption><thead><tr className="border-b border-[var(--edge)]">
+        <th scope="col" className="w-[16%] py-1">فریم</th><th scope="col" className="break-words px-1 py-1"><bdi>{m.names[0]}</bdi></th><th scope="col" className="break-words px-1 py-1"><bdi>{m.names[1]}</bdi></th>
+        {m.breaks&&<th scope="col" className="w-[23%] px-1 py-1">بریک ثبت‌شده</th>}</tr></thead>
+        <tbody>{m.frames.map(([a,b],n)=><tr key={n} className="border-b border-[var(--edge)] last:border-0"><th scope="row" className="py-1.5">{fa(n+1)}</th><td className={a>b?"font-black text-[var(--green)]":""}>{fa(a)}</td><td className={b>a?"font-black text-[var(--green)]":""}>{fa(b)}</td>{m.breaks&&<td>{m.breaks[n]?.length?m.breaks[n].map(fa).join("، "):"—"}</td>}</tr>)}</tbody>
+      </table>}
+    </div>
+  </details></li>;
+}
+
+export function EventMatches({event,compact=false}:{event:TourEvent;compact?:boolean}){
+  if(!event.rounds?.length)return <section className={card}><p className="text-sm font-bold">برنامهٔ بازی‌ها</p><p className={"mt-2 "+caption}>زوج‌های تأییدشده برای نمایش در دسترس نیستند.</p><ul className="mt-2"><MatchRow m={{names:[null,null]}}/></ul></section>;
+  if(compact){
+    const first=event.rounds[0], matches=first.matches.slice(0,4);
+    return <section aria-label="برنامه و نتیجه" className={card}><p className="mb-1 flex items-center gap-2 text-sm font-black"><Trophy size={17} aria-hidden="true" className="text-[var(--green)]"/>{event.title} · {first.label}</p>
+      <ul className="divide-y divide-[var(--edge)]">{matches.map((m,i)=><MatchRow key={i} m={m} shootout={event.id==="shootout"}/>)}</ul>
+      <Link href={"/tournaments/"+event.id} className="mt-2 inline-flex min-h-10 items-center gap-1 text-xs font-bold text-[var(--accent)]">همهٔ مسابقه‌ها و جزئیات<ChevronLeft size={15} aria-hidden="true"/></Link>
+    </section>;
+  }
+  return <section className="space-y-2" aria-label="جدول مسابقات">{event.rounds.map((r,i)=><details key={i} open={i===0} className={card+" group/round"}>
+    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden">
+      {r.label}<span className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)]">{fa(r.matches.length)} بازی<ChevronDown size={16} aria-hidden="true" className="group-open/round:rotate-180"/></span>
+    </summary>
+    <ul className="divide-y divide-[var(--edge)] border-t border-[var(--edge)]">{r.matches.map((m,n)=><MatchRow key={n} m={m} shootout={event.id==="shootout"}/>)}</ul>
+  </details>)}</section>;
+}
+export function SectionTitle({children}:{children:string}){
+  return <h2 className="mb-2 flex items-center gap-2 text-base font-black"><CalendarDays size={18} aria-hidden="true" className="text-[var(--accent)]"/>{children}</h2>;
+}
