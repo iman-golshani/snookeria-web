@@ -1,11 +1,13 @@
 import Link from "next/link";
+import Image from "next/image";
+import {proPlayer} from "@/lib/pro-tour/player-directory.mjs";
 import {currentSeason} from "@/lib/pro-tour/season";
 import {day,fa} from "@/components/discover/ProTourUi";
 type Row={pos:number;name:string;amount:number};
 function Table({rows,label}:{rows:Row[];label:string}){
   return <table className="w-full text-start text-xs tabular-nums"><caption className="sr-only">{label}</caption>
     <thead><tr className="border-b border-[var(--edge)] text-[var(--muted)]"><th scope="col" className="p-2 text-start">رتبه</th><th scope="col" className="p-2 text-start">بازیکن</th><th scope="col" className="p-2 text-end">جایزهٔ رنکینگ (پوند)</th></tr></thead>
-    <tbody>{rows.map((r,i)=><tr key={i} className="border-b border-[var(--edge)] last:border-0"><th scope="row" className="p-2 text-start">{fa(r.pos)}</th><td className="p-2"><bdi>{r.name}</bdi></td><td className="whitespace-nowrap p-2 text-end font-bold">{fa(r.amount)}</td></tr>)}</tbody>
+    <tbody>{rows.map((r,i)=>{const portrait=proPlayer(r.name)?.portrait;return <tr key={i} className="border-b border-[var(--edge)] last:border-0"><th scope="row" className="p-2 text-start">{fa(r.pos)}</th><td className="p-2"><span className="flex items-center gap-2">{portrait&&<Image src={portrait} alt="" width={24} height={24} unoptimized className="size-6 shrink-0 rounded-full object-cover"/>}<bdi>{r.name}</bdi></span></td><td className="whitespace-nowrap p-2 text-end font-bold">{fa(r.amount)}</td></tr>})}</tbody>
   </table>;
 }
 export default function RankingsPage(){

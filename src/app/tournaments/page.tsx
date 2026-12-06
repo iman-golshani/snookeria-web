@@ -25,5 +25,6 @@ export default function TournamentsPage(){
       <div><SectionTitle>تقویم تا پایان فصل</SectionTitle><ul className="grid gap-2 sm:grid-cols-2">{upcoming.map((e,i)=><EventTile key={e.id} event={e} flag={i===0?"مسابقهٔ بعدی":undefined}/>)}</ul></div>
       <div><SectionTitle>آرشیو نتایج فصل</SectionTitle><ul className="grid gap-2 sm:grid-cols-2">{past.map(e=><EventTile key={e.id} event={e}/>)}</ul></div>
     </section>
+    <a href="/player-photos/credits.html" className="inline-flex min-h-10 items-center text-xs font-bold text-[var(--muted)] underline underline-offset-4">منبع و مجوز عکس‌ها</a>
   </div></main>;
 }
