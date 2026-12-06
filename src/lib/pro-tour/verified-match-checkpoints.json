@@ -6,10 +6,10 @@
       "wu-yize"
     ],
     "status": "live",
-    "statusUpdatedAt": "2026-12-06T20:31:36Z",
+    "statusUpdatedAt": "2026-12-06T21:00:32Z",
     "score": [
       8,
-      3
+      4
     ],
     "frames": [
       [
@@ -55,6 +55,10 @@
       [
         66,
         9
+      ],
+      [
+        42,
+        87
       ]
     ],
     "breaks": [
@@ -81,7 +85,10 @@
       ],
       [],
       [],
-      []
+      [],
+      [
+        87
+      ]
     ],
     "source": "https://finals.snooker.org/res/index.asp?event=2561"
   }
