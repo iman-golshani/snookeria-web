@@ -53,7 +53,7 @@ test("aliases normalize by explicit identity without guessing or changing the si
 
 test("portrait metadata is tied to identity, with source and license", () => {
   const photos = Object.values(proPlayers).filter(player => player.portrait);
-  assert.ok(photos.length >= 27);
+  assert.ok(photos.length >= 33);
   for (const {id, portrait, photoCredit} of photos) {
     assert.match(portrait, /^\/player-photos\/[a-z0-9-]+\.webp$/);
     assert.ok(photoCredit.author, id);
@@ -78,6 +78,12 @@ test("portrait metadata is tied to identity, with source and license", () => {
     ["jak-jones", "Bill da Flute", "CC-BY-SA-3.0", "Jak_Jones_PHC_2016-3.jpg"],
     ["xu-si", "Bill da Flute", "CC-BY-SA-3.0", "Xu_Si_PHC_2017-7.jpg"],
     ["luca-brecel", "Bill da Flute", "CC-BY-SA-3.0", "Luca_Brecel_EuM_2022-1.jpg"],
+    ["alfie-burden", "Bill da Flute", "CC-BY-SA-3.0", "Alfie_Burden_PHC_2016.jpg"],
+    ["ng-on-yee", "Bill da Flute", "CC-BY-SA-3.0", "Ng_On_Yee_PHC_2017-7.jpg"],
+    ["matthew-stevens", "Bill da Flute", "CC-BY-SA-3.0", "Matthew_Stevens_PHC_2016-1.jpg"],
+    ["mitchell-mann", "Bill da Flute", "CC-BY-SA-3.0", "Mitchell_Mann_PHC_2016-1.jpg"],
+    ["robert-milkins", "DerHexer", "CC-BY-SA-4.0", "Robert_Milkins_at_Snooker_German_Masters_(DerHexer)_2013-01-31_02_(cropped).jpg"],
+    ["joe-oconnor", "Bill da Flute", "CC-BY-SA-3.0", "Joe_OConnor_PHC_2017-2.jpg"],
   ]) {
     const photo = photos.find(player => player.id === id);
     assert.ok(photo, id);
