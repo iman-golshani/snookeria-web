@@ -47,13 +47,18 @@ const row = (id:string, first:string, second:string, score:FixtureScore, frames?
 
 // Snooker.org event 2561 individual fixture frame notes (not inferred from totals).
 export function publishedFixtureBreaks(id:string):readonly (readonly number[])[]|undefined{
-  return id==="uk26-semi-1"?[[62],[125],[51],[],[],[100],[],[50],[62],[]]:undefined;
+  if(id==="uk26-semi-1")return [[62],[125],[51],[],[],[100],[],[50],[62],[]];
+  if(id==="uk26-semi-2")return [[129],[],[],[],[61,55],[64],[55],[84],[],[63]];
+  if(id==="uk26-final")return [[75],[64],[70],[52],[],[62,61],[],[58],[],[],[],[87],[121],[75],[54],[66,55]];
+  return undefined;
 }
 
 // Source lists Judd Trump first; today/snapshot lists Chang Bingyu first.
 const trumpChang:readonly FramePoints[] = [[84,19],[125,1],[43,81],[9,66],[43,96],[100,0],[19,68],[68,25],[103,8],[78,14]];
 export const archiveFixtureFrames:Partial<Record<string,{names:readonly [string,string]; points:readonly FramePoints[]}>> = {
   "uk26-semi-1":{names:["جاد ترامپ","چانگ بینگ‌یو"],points:trumpChang},
+  "uk26-semi-2":{names:["وو یی‌زه","ژانگ آندا"],points:[[9,130],[8,86],[66,53],[74,51],[65,61],[50,64],[72,62],[1,116],[105,0],[63,5]]},
+  "uk26-final":{names:["جاد ترامپ","وو یی‌زه"],points:[[75,0],[84,46],[30,71],[86,0],[70,0],[1,123],[56,21],[77,39],[51,66],[64,38],[66,9],[42,87],[5,121],[1,75],[96,0],[67,55]]},
 };
 
 export function framesForFixture(id:string, names:readonly [string,string], score:FixtureScore):readonly FramePoints[]|undefined {
