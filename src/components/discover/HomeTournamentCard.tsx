@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import {playerPortraits} from "./playerPortraits";
 import {proPlayerName} from "@/lib/pro-tour/player-directory.mjs";
+import {currentSeason} from "@/lib/pro-tour/season";
+import {latestFinishedTournament,tournamentEditionTitle} from "@/lib/pro-tour/latest-finished-tournament.mjs";
 import {championship} from "./tournamentSnapshot";
 import {ukFixtureMatch} from "@/lib/pro-tour/uk-match-projection";
 import {tourMatchLabels,tourMatchPresentation} from "@/lib/pro-tour/match-status.mjs";
@@ -74,6 +76,10 @@ function ArchivedMatch({match}:{match:ArchiveMatch}){
   </li>;
 }
 
+function CompetitionsLink(){
+  return <Link href="/tournaments" className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-3 text-xs font-bold text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green)]">مسابقات<ChevronLeft size={15} aria-hidden="true"/></Link>;
+}
+
 export default function HomeTournamentCard(){
   const now=Date.now();
   const today=dayKey(now);
@@ -90,6 +96,19 @@ export default function HomeTournamentCard(){
   }).filter(match=>match.sessions.length>0);
   const pendingOvernight=scheduled.filter(match=>match.carryOver);
   const matches=pendingOvernight.length>0?pendingOvernight:scheduled;
+  const ukFinished=championship.fixtures.some(match=>match.id==="uk26-final"&&match.result);
+  if(!matches.length||ukFinished){
+    const latest=latestFinishedTournament(currentSeason(now).events,today);
+    return <section id="pro-tournaments" aria-labelledby="pro-tournaments-title" dir="rtl" className="app-card mx-3 mb-4 p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="pro-tournaments-title" className="flex items-center gap-2 text-sm font-black"><Trophy size={17} aria-hidden="true" className="shrink-0 text-[var(--green)]"/><span>{latest?"آخرین تورنمنت: "+tournamentEditionTitle(latest):"مسابقات حرفه‌ای"}</span></h2>
+          {latest&&<p className="mt-1 text-xs leading-6 text-[var(--muted)]">قهرمان: <strong className="text-[var(--ink)]">{latest.champion}</strong></p>}
+        </div>
+        <CompetitionsLink/>
+      </div>
+    </section>;
+  }
   const roundMatches=(filter:(id:string)=>boolean)=>championship.fixtures.flatMap(match=>{
     if(!filter(match.id)||!match.result)return [];
     const names:Names=[match.players[0].name,match.players[1].name];
@@ -104,7 +123,7 @@ export default function HomeTournamentCard(){
     <header className="mb-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="pro-tournaments-title" className="flex items-center gap-2 text-base font-black"><Trophy size={18} aria-hidden="true" className="text-[var(--green)]"/> {matches.length>0?"مسابقات امروز":championship.title}</h2>
-        <Link href="/tournaments" className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-3 text-xs font-bold text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green)]">تقویم و آرشیو<ChevronLeft size={15} aria-hidden="true"/></Link>
+        <CompetitionsLink/>
       </div>
       {matches.length>0&&<p className="mt-1 text-xs leading-6 text-[var(--muted)]">{championship.title} · {dateFormatter.format(now)} · ساعت تهران</p>}
     </header>
