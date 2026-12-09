@@ -33,13 +33,14 @@ export function EventTile({event,flag}:{event:TourEvent;flag?:string}){
   </Link></li>;
 }
 
-export function MatchRow({m,shootout=false,now=Date.now()}:{m:TourMatch;shootout?:boolean;now?:number}){
+export function MatchRow({m,shootout=false,advances=false,now=Date.now()}:{m:TourMatch;shootout?:boolean;advances?:boolean;now?:number}){
   const state=tourMatchPresentation(m,now);
   const knownProgress=state==="live"||state==="interval"||state==="stale";
   const score=state==="finished"||knownProgress?m.score:undefined;
   const title=state==="finished"?"نتیجهٔ نهایی":knownProgress?"نتیجهٔ فریم‌های پایان‌یافته":"بدون نتیجه";
   const label=state==="stale"&&score?"آخرین نتیجهٔ ثبت‌شده":tourMatchLabels[state];
   const closedFrames=score?score[0]+score[1]:0;
+  const winner=shootout&&state==="finished"&&score&&score[0]!==score[1] ? m.names[score[0]>score[1]?0:1] : null;
   const line=<div className="w-full min-w-0">
     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 text-xs font-bold">
       {m.names.map((name,i)=>{
@@ -53,6 +54,7 @@ export function MatchRow({m,shootout=false,now=Date.now()}:{m:TourMatch;shootout
     </div>
     <p className={`mt-1 flex flex-wrap items-baseline gap-1.5 ${caption}`}>
       <span className={state==="live"?"font-bold text-[var(--green)]":undefined}>{label}</span>
+      {winner&&<span data-tour-winner className="font-bold text-[var(--green)]">· برنده: <bdi>{winner}</bdi>{advances?" (صعود به دور بعد)":""}</span>}
       {knownProgress&&m.statusUpdatedAt&&<span>· بررسی <time dateTime={m.statusUpdatedAt}>{timeFmt.format(new Date(m.statusUpdatedAt))}</time></span>}
     </p>
     {!!(m.sessions?.length||m.at)&&<p className={"mt-1 "+caption}>{(m.sessions??(m.at?[{at:m.at,label:undefined}]:[])).map(({at,label})=><time key={at} dateTime={at} className="me-3 inline-block">{label?label+": ":""}{day(at)}، {timeFmt.format(new Date(at))}{m.estimated?" (حدودی)":""}</time>)}<span>به وقت تهران</span></p>}
@@ -91,7 +93,7 @@ export function EventMatches({event,compact=false,now=Date.now()}:{event:TourEve
     <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden">
       {r.label}<span className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)]">{fa(r.matches.length)} بازی<ChevronDown size={16} aria-hidden="true" className="group-open/round:rotate-180"/></span>
     </summary>
-    <ul className="divide-y divide-[var(--edge)] border-t border-[var(--edge)]">{r.matches.map((m,n)=><MatchRow key={n} m={m} shootout={event.id==="shootout"} now={now}/>)}</ul>
+    <ul className="divide-y divide-[var(--edge)] border-t border-[var(--edge)]">{r.matches.map((m,n)=><MatchRow key={n} m={m} shootout={event.id==="shootout"} advances={i<(event.rounds?.length??0)-1} now={now}/>)}</ul>
   </details>)}</section>;
 }
 export function SectionTitle({children}:{children:string}){
