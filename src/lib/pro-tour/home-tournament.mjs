@@ -1,0 +1,47 @@
+import {tourMatchPresentation} from "./match-status.mjs";
+
+const tehran=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"});
+export function tehranTourDay(value){
+  const parts=Object.fromEntries(tehran.formatToParts(value).map(({type,value})=>[type,value]));
+  return [parts.year,parts.month,parts.day].join("-");
+}
+
+function verifiedTime(value){
+  if(typeof value!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(value))return NaN;
+  const time=Date.parse(value);
+  return Number.isFinite(time)&&new Date(time).toISOString().slice(0,19)===value.slice(0,19)?time:NaN;
+}
+
+/**
+ * Use the same calendar and ordering as the installed app: fresh play,
+ * then the next fixture today in Tehran, then the latest scheduled one.
+ * Starting at the listed time is not evidence that a match is live.
+ */
+export function selectHomeTournament(events,now,isActive){
+  const day=tehranTourDay(now);
+  const active=events.filter(isActive).sort((a,b)=>Number(b.id==="uk")-Number(a.id==="uk"));
+  for(const event of active){
+    const choices=[];
+    for(const round of event.rounds??[]){
+      if(event.id==="uk"&&!(["فینال","final"].includes(round.label.toLowerCase())))continue;
+      for(const match of round.matches??[]){
+        if(match.names?.length!==2||!match.names.every(name=>typeof name==="string"&&name.trim()))continue;
+        const state=tourMatchPresentation(match,now);
+        if(state==="finished")continue;
+        const fresh=state==="live"||state==="interval";
+        const source=match.sessions?.length?match.sessions:(match.at?[{at:match.at,estimated:match.estimated}]:[]);
+        const today=source.map(s=>({...s,ms:verifiedTime(s.at)}))
+          .filter(s=>Number.isFinite(s.ms)&&tehranTourDay(s.ms)===day)
+          .sort((a,b)=>a.ms-b.ms);
+        if(!today.length&&!fresh)continue;
+        const next=today.find(s=>s.ms>=now);
+        const session=next??today.at(-1);
+        choices.push({match,round:round.label,state,fresh,next:!!next,session,ms:session?.ms??now});
+      }
+    }
+    choices.sort((a,b)=>Number(b.fresh)-Number(a.fresh)||Number(b.next)-Number(a.next)
+      || (a.next?a.ms-b.ms:b.ms-a.ms));
+    if(choices.length)return {event,fixture:choices[0]};
+  }
+  return active.length?{event:active[0],fixture:null}:undefined;
+}
