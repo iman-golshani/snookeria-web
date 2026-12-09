@@ -13,9 +13,9 @@ function verifiedTime(value){
 }
 
 /**
- * Use the same calendar and ordering as the installed app: fresh play,
- * then the next fixture today in Tehran, then the latest scheduled one.
- * Starting at the listed time is not evidence that a match is live.
+ * Confirmed play goes first. On Shoot Out's single table a short delay
+ * must not make a later advertised slot jump past the pending fixture.
+ * A passed start remains awaiting, never a live observation.
  */
 export function selectHomeTournament(events,now,isActive){
   const day=tehranTourDay(now);
@@ -39,8 +39,17 @@ export function selectHomeTournament(events,now,isActive){
         choices.push({match,round:round.label,state,fresh,next:!!next,session,ms:session?.ms??now});
       }
     }
-    choices.sort((a,b)=>Number(b.fresh)-Number(a.fresh)||Number(b.next)-Number(a.next)
-      || (a.next?a.ms-b.ms:b.ms-a.ms));
+    const shootout=event.id==="shootout";
+    const pending=choice=>shootout&&choice.state==="awaiting"&&now-choice.ms<=45*60_000;
+    choices.sort((a,b)=>{
+      const priority=Number(b.fresh)-Number(a.fresh);
+      if(priority)return priority;
+      if(shootout&&a.fresh&&b.fresh)return a.ms-b.ms;
+      const waitPriority=Number(pending(b))-Number(pending(a));
+      if(waitPriority)return waitPriority;
+      if(pending(a)&&pending(b))return a.ms-b.ms;
+      return Number(b.next)-Number(a.next)||(a.next?a.ms-b.ms:b.ms-a.ms);
+    });
     if(choices.length)return {event,fixture:choices[0]};
   }
   return active.length?{event:active[0],fixture:null}:undefined;
