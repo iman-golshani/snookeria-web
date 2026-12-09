@@ -35,3 +35,4 @@ These WebP portraits are resized square crops of the photos identified below. Ea
 - `mitchell-mann.webp` (میچل من): [source](https://commons.wikimedia.org/wiki/File:Mitchell_Mann_PHC_2016-1.jpg), Bill da Flute, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - `robert-milkins.webp` (رابرت میلکینز): [source](https://commons.wikimedia.org/wiki/File:Robert_Milkins_at_Snooker_German_Masters_(DerHexer)_2013-01-31_02_(cropped).jpg), DerHexer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - `joe-oconnor.webp` (جو اوکانر): [source](https://commons.wikimedia.org/wiki/File:Joe_OConnor_PHC_2017-2.jpg), Bill da Flute, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- `oliver-lines.webp` (الیور لاینز): [source](https://commons.wikimedia.org/wiki/File:Oliver_Lines_PHC_2014-2.jpg), Bill da Flute, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

@@ -127,7 +127,7 @@
     {"id":"ng-on-yee","name":"انگ اون‌یی","aliases":["Ng On Yee","Onyee Ng"],"portrait":"/player-photos/ng-on-yee.webp","photoCredit":{"author":"Bill da Flute","source":"https://commons.wikimedia.org/wiki/File:Ng_On_Yee_PHC_2017-7.jpg","license":"CC-BY-SA-3.0"}},
     {"id":"noppon-saengkham","name":"نوپون سنگخام","aliases":["Noppon Saengkham"]},
     {"id":"oliver-brown","name":"الیور براون","aliases":["Oliver Brown"]},
-    {"id":"oliver-lines","name":"الیور لاینز","aliases":["Oliver Lines"]},
+    {"id":"oliver-lines","name":"الیور لاینز","aliases":["Oliver Lines"],"portrait":"/player-photos/oliver-lines.webp","photoCredit":{"author":"Bill da Flute","source":"https://commons.wikimedia.org/wiki/File:Oliver_Lines_PHC_2014-2.jpg","license":"CC-BY-SA-3.0"}},
     {"id":"oliver-sykes","name":"الیور سایکس","aliases":["Oliver Sykes"]},
     {"id":"panchaya-channoi","name":"پانچایا چانوی","aliases":["Panchaya Channoi"]},
     {"id":"pang-junxu","name":"پانگ جون‌شو","aliases":["Pang Junxu"]},
