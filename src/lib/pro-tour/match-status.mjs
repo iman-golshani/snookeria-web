@@ -75,6 +75,18 @@ export function tourMatchPresentation(match, now) {
   return Math.min(...times) <= now ? "awaiting" : "scheduled";
 }
 
+/** Find the latest round with evidence that a match started. A stale
+ * observation is evidence of a past start, not of a match still being live.
+ * @param {readonly {matches: readonly Parameters<typeof tourMatchPresentation>[0][]}[]} rounds
+ * @param {number} now
+ */
+export function defaultTourRoundIndex(rounds, now) {
+  return Math.max(0, rounds.findLastIndex(round => round.matches.some(match => {
+    const status = tourMatchPresentation(match, now);
+    return status === "finished" || status === "live" || status === "interval" || status === "stale";
+  })));
+}
+
 /** @type {Record<ReturnType<typeof tourMatchPresentation>, string>} */
 export const tourMatchLabels = {
   scheduled:"برنامه‌ریزی‌شده",
