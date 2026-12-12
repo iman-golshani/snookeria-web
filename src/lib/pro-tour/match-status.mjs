@@ -87,7 +87,8 @@ export function defaultTourRoundIndex(rounds, now) {
   });
   // Some archives (including the UK Championship) list rounds final-first.
   const finalFirst = /^(?:فینال|final)$/i.test(rounds[0]?.label?.trim() ?? "");
-  return Math.max(0, finalFirst ? rounds.findIndex(hasStarted) : rounds.findLastIndex(hasStarted));
+  const confirmed = finalFirst ? rounds.findIndex(hasStarted) : rounds.findLastIndex(hasStarted);
+  return confirmed >= 0 ? confirmed : finalFirst ? rounds.length - 1 : 0;
 }
 
 /** @type {Record<ReturnType<typeof tourMatchPresentation>, string>} */
