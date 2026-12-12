@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import checkpoint from "../src/lib/pro-tour/verified-match-checkpoints.json" with {type:"json"};
-import {isFreshTourObservation,liveObservationMs,tourMatchPresentation,verifiedUkFinalProgress} from "../src/lib/pro-tour/match-status.mjs";
+import {defaultTourRoundIndex,isFreshTourObservation,liveObservationMs,tourMatchPresentation,verifiedUkFinalProgress} from "../src/lib/pro-tour/match-status.mjs";
 
 const now=Date.parse("2026-12-06T14:01:00Z");
 const base={
@@ -60,4 +60,19 @@ test("an empty observation is inert; a checked public snapshot keeps its private
     assert.ok(!("source" in projected));
     assert.ok(!("playerIds" in projected));
   }
+});
+
+test("opens only the latest started round, including an archived final",()=>{
+  const past={at:"2026-12-06T13:00:00Z"};
+  const round=(...matches)=>({matches});
+  const first=round({score:[6,5]});
+  const quarter=round({score:[13,7]});
+  const semi=round({...past,status:"interval",statusUpdatedAt:base.statusUpdatedAt});
+  const final=round({status:"finished",score:[66,14]});
+  assert.equal(defaultTourRoundIndex([round(past),round({status:"scheduled"}),round()],now),0);
+  assert.equal(defaultTourRoundIndex([first,quarter,round({...past,status:"live"}),round(past)],now),1);
+  assert.equal(defaultTourRoundIndex([first,quarter,semi,round(past)],now),2);
+  assert.equal(defaultTourRoundIndex([first,quarter,semi,round(past)],now+liveObservationMs),2);
+  assert.equal(defaultTourRoundIndex([first,quarter,semi,final],now+liveObservationMs),3);
+  assert.equal(defaultTourRoundIndex([],now),0);
 });

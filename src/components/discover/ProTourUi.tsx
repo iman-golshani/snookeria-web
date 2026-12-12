@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {CalendarDays,ChevronDown,ChevronLeft,Radio,Trophy} from "lucide-react";
 import {type TourEvent,type TourMatch} from "@/lib/pro-tour/season";
-import {tourMatchLabels,tourMatchPresentation} from "@/lib/pro-tour/match-status.mjs";
+import {defaultTourRoundIndex,tourMatchLabels,tourMatchPresentation} from "@/lib/pro-tour/match-status.mjs";
 import {playerPortraits} from "./playerPortraits";
 import Image from "next/image";
 
@@ -89,7 +89,8 @@ export function EventMatches({event,compact=false,now=Date.now()}:{event:TourEve
       <Link href={"/tournaments/"+event.id} className="mt-2 inline-flex min-h-10 items-center gap-1 text-xs font-bold text-[var(--accent)]">همهٔ مسابقه‌ها و جزئیات<ChevronLeft size={15} aria-hidden="true"/></Link>
     </section>;
   }
-  return <section className="space-y-2" aria-label="جدول مسابقات">{event.rounds.map((r,i)=><details key={i} open={i===0} className={card+" group/round"}>
+  const initialRound=defaultTourRoundIndex(event.rounds,now);
+  return <section className="space-y-2" aria-label="جدول مسابقات">{event.rounds.map((r,i)=><details key={i} open={i===initialRound} className={card+" group/round"}>
     <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden">
       {r.label}<span className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)]">{fa(r.matches.length)} بازی<ChevronDown size={16} aria-hidden="true" className="group-open/round:rotate-180"/></span>
     </summary>
