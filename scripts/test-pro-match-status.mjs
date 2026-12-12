@@ -85,6 +85,7 @@ test("final-first tournament archives are not mistaken for oldest-first tables",
     round("فینال",[past]),round("نیمه‌نهایی",[past]),round("یک‌چهارم نهایی",[result]),
     round("مرحلهٔ ۱۶ نفره",[result]),round("مرحلهٔ ۳۲ نفره",[result]),
   ];
+  assert.equal(defaultTourRoundIndex(rounds.map(r=>({...r,matches:[past]})),now),4);
   assert.equal(defaultTourRoundIndex(rounds,now),2);
   rounds[0]=round("فینال",[{status:"finished",score:[10,6]}]);
   assert.equal(defaultTourRoundIndex(rounds,now),0);
