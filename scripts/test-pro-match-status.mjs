@@ -76,3 +76,17 @@ test("opens only the latest started round, including an archived final",()=>{
   assert.equal(defaultTourRoundIndex([first,quarter,semi,final],now+liveObservationMs),3);
   assert.equal(defaultTourRoundIndex([],now),0);
 });
+
+test("final-first tournament archives are not mistaken for oldest-first tables",()=>{
+  const past={at:"2026-12-06T13:00:00Z"};
+  const result={score:[6,5]};
+  const round=(label,matches)=>({label,matches});
+  const rounds=[
+    round("فینال",[past]),round("نیمه‌نهایی",[past]),round("یک‌چهارم نهایی",[result]),
+    round("مرحلهٔ ۱۶ نفره",[result]),round("مرحلهٔ ۳۲ نفره",[result]),
+  ];
+  assert.equal(defaultTourRoundIndex(rounds.map(r=>({...r,matches:[past]})),now),4);
+  assert.equal(defaultTourRoundIndex(rounds,now),2);
+  rounds[0]=round("فینال",[{status:"finished",score:[10,6]}]);
+  assert.equal(defaultTourRoundIndex(rounds,now),0);
+});

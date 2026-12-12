@@ -77,14 +77,18 @@ export function tourMatchPresentation(match, now) {
 
 /** Find the latest round with evidence that a match started. A stale
  * observation is evidence of a past start, not of a match still being live.
- * @param {readonly {matches: readonly Parameters<typeof tourMatchPresentation>[0][]}[]} rounds
+ * @param {readonly {label?:string, matches: readonly Parameters<typeof tourMatchPresentation>[0][]}[]} rounds
  * @param {number} now
  */
 export function defaultTourRoundIndex(rounds, now) {
-  return Math.max(0, rounds.findLastIndex(round => round.matches.some(match => {
+  const hasStarted = (/** @type {typeof rounds[number]} */ round) => round.matches.some(match => {
     const status = tourMatchPresentation(match, now);
     return status === "finished" || status === "live" || status === "interval" || status === "stale";
-  })));
+  });
+  // Some archives (including the UK Championship) list rounds final-first.
+  const finalFirst = /^(?:فینال|final)$/i.test(rounds[0]?.label?.trim() ?? "");
+  const confirmed = finalFirst ? rounds.findIndex(hasStarted) : rounds.findLastIndex(hasStarted);
+  return confirmed >= 0 ? confirmed : finalFirst ? rounds.length - 1 : 0;
 }
 
 /** @type {Record<ReturnType<typeof tourMatchPresentation>, string>} */
