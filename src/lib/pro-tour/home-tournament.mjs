@@ -36,12 +36,18 @@ export function selectHomeTournament(events,now,isActive){
         if(!today.length&&!fresh)continue;
         const next=today.find(s=>s.ms>=now);
         const session=next??today.at(-1);
-        choices.push({match,round:round.label,state,fresh,next:!!next,session,ms:session?.ms??now});
+        choices.push({match,round:round.label,state,fresh,next:!!next,session,ms:session?.ms??now,firstMs:today[0]?.ms??now});
       }
     }
     const shootout=event.id==="shootout";
     const pending=choice=>shootout&&choice.state==="awaiting"&&now-choice.ms<=45*60_000;
     choices.sort((a,b)=>{
+      // Keep Scottish Open on the earliest unfinished session. A later
+      // announced start (or a result from another table) cannot close this one.
+      // Within a concurrent group prefer verified play, then fixture number.
+      if(event.id==="scottish")return a.firstMs-b.firstMs||
+        Number(b.fresh)-Number(a.fresh)||
+        (a.match.number??Number.MAX_SAFE_INTEGER)-(b.match.number??Number.MAX_SAFE_INTEGER);
       const priority=Number(b.fresh)-Number(a.fresh);
       if(priority)return priority;
       if(shootout&&a.fresh&&b.fresh)return a.ms-b.ms;
