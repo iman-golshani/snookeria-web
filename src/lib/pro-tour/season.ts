@@ -13,6 +13,7 @@ export type TourMatch = {
   statusUpdatedAt?: string;
   frames?: readonly Pair[];
   breaks?: readonly (readonly number[])[];
+  breakPlayers?: readonly (readonly [readonly number[], readonly number[]])[];
   at?: string;
   estimated?: boolean;
   sessions?: readonly {at:string;label?:string}[];
