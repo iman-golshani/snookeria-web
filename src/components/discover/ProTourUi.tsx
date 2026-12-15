@@ -40,7 +40,7 @@ export function MatchRow({m,shootout=false,advances=false,now=Date.now()}:{m:Tou
   const title=state==="finished"?"نتیجهٔ نهایی":knownProgress?"نتیجهٔ فریم‌های پایان‌یافته":"بدون نتیجه";
   const label=state==="stale"&&score?"آخرین نتیجهٔ ثبت‌شده":tourMatchLabels[state];
   const closedFrames=score?score[0]+score[1]:0;
-  const winner=shootout&&state==="finished"&&score&&score[0]!==score[1] ? m.names[score[0]>score[1]?0:1] : null;
+  const winner=state==="finished"&&score&&score[0]!==score[1] ? m.names[score[0]>score[1]?0:1] : null;
   const line=<div className="w-full min-w-0">
     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 text-xs font-bold">
       {m.names.map((name,i)=>{
@@ -50,11 +50,11 @@ export function MatchRow({m,shootout=false,advances=false,now=Date.now()}:{m:Tou
           {name?<bdi className="min-w-0 break-words">{name}</bdi>:<span className="text-[var(--muted)]">هنوز مشخص نیست</span>}
         </span>;
       })}
-      <span dir="ltr" aria-label={score?title:"بدون نتیجه"} className="col-start-2 row-start-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 font-black tabular-nums">{score?score.map(fa).join("–"):"–"}</span>
+      <span aria-label={score?title:"بدون نتیجه"} className="col-start-2 row-start-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 font-black tabular-nums">{score?<><bdi aria-label={m.names[0]?`${m.names[0]}: ${fa(score[0])}`:undefined}>{fa(score[0])}</bdi><span aria-hidden="true">–</span><bdi aria-label={m.names[1]?`${m.names[1]}: ${fa(score[1])}`:undefined}>{fa(score[1])}</bdi></>:"–"}</span>
     </div>
     <p className={`mt-1 flex flex-wrap items-baseline gap-1.5 ${caption}`}>
       <span className={state==="live"?"font-bold text-[var(--green)]":undefined}>{label}</span>
-      {winner&&<span data-tour-winner className="font-bold text-[var(--green)]">· برنده: <bdi>{winner}</bdi>{advances?" (صعود به دور بعد)":""}</span>}
+      {winner&&<span data-tour-winner className="font-bold text-[var(--green)]">· برنده: <bdi>{winner}</bdi>{shootout&&advances?" (صعود به دور بعد)":""}</span>}
       {knownProgress&&m.statusUpdatedAt&&<span>· بررسی <time dateTime={m.statusUpdatedAt}>{timeFmt.format(new Date(m.statusUpdatedAt))}</time></span>}
     </p>
     {!!(m.sessions?.length||m.at)&&<p className={"mt-1 "+caption}>{(m.sessions??(m.at?[{at:m.at,label:undefined}]:[])).map(({at,label})=><time key={at} dateTime={at} className="me-3 inline-block">{label?label+": ":""}{day(at)}، {timeFmt.format(new Date(at))}{m.estimated?" (حدودی)":""}</time>)}<span>به وقت تهران</span></p>}
